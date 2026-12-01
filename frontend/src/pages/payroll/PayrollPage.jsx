@@ -54,11 +54,11 @@ export default function PayrollPage() {
   const paid = payroll?.status === 'paid';
   const money = amount => amount == null ? '—' : formatWon(amount);
 
-  return <div className="flex flex-col gap-4 p-4">
+  return <div className="page-content">
     <PageHeading title={month === source.currentMonth ? '이번 달 급여' : `${payrollMonthLabel(month)} 급여`}
       description={`${workspace?.name || '워크스페이스'} · ${user.name}`} />
     <PayrollTabs workspaceId={workspaceId} active={month === source.currentMonth ? 'current' : 'history'} year={month.slice(0, 4)} />
-    <Card tone="soft">
+    <Card tone="soft" className="payroll-summary">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-darkblue">{payrollMonthLabel(month)}</p>
         <span className="rounded-md bg-white px-2 py-1 text-xs text-darkblue">{paid ? '지급 완료' : '예상 금액'}</span>

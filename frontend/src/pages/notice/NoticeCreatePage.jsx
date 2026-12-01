@@ -29,13 +29,13 @@ export default function NoticeCreatePage() {
     navigate(generatePath(PATHS.notices, { workspaceId }));
   };
 
-  if (!available) return <div className="flex flex-col gap-5 p-4">
+  if (!available) return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title="새 공지 작성" description="공지 저장 기능을 준비하고 있어요." />
     <Button variant="soft" onClick={() => navigate(generatePath(PATHS.notices, { workspaceId }))}>공지 목록으로</Button>
   </div>;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-4">
+    <form onSubmit={handleSubmit} className="page-content">
       <PageHeading eyebrow={eyebrow} title="새 공지 작성" description="멤버에게 전달할 소식을 작성하세요." />
 
       <Card title="공지 내용">

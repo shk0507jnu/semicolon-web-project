@@ -53,7 +53,7 @@ function MockSwapListPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="대타 요청" description="동료의 빈 근무 시간을 함께 채워주세요." />
 
       <Card title="모집 중인 요청" tone="soft">

@@ -1,4 +1,3 @@
-import { FIGMA_ASSETS } from '../../assets';
 import { WEEKDAY_LABELS, getMonthWeeks, parseISODate } from '../../utils/date';
 import { calendarWeeks } from '../../utils/calendarModel.mjs';
 
@@ -11,7 +10,7 @@ export default function MonthCalendar({ year, monthIndex, selectedDate, shiftDat
     : getMonthWeeks(year, monthIndex);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="month-calendar">
       <div className="grid grid-cols-7 gap-1 text-center text-xs leading-[18px] text-muted">
         {WEEKDAY_LABELS.map((w) => (
           <span key={w} className="min-w-0">
@@ -49,12 +48,10 @@ function DayCell({ iso, selected, hasShift, onClick }) {
       onClick={onClick}
       aria-pressed={selected}
       aria-label={`${day}일${hasShift ? ', 일정 있음' : ''}`}
-      className={`flex h-11 w-full min-w-0 flex-col items-center justify-center gap-[2px] rounded-xl border transition ${
-        selected ? 'border-primary bg-primary-soft' : 'border-transparent bg-white hover:bg-canvas'
-      }`}
+      className="calendar-day flex h-11 w-full min-w-0 flex-col items-center justify-center gap-[3px] transition hover:bg-primary-soft"
     >
-      <span className="text-xs leading-[18px] text-ink-strong">{day}</span>
-      {hasShift && <img src={FIGMA_ASSETS.shiftDot} alt="" className="size-1 shrink-0" />}
+      <span className="text-xs leading-[18px]">{day}</span>
+      {hasShift && <span className="calendar-dot" aria-hidden="true" />}
     </button>
   );
 }

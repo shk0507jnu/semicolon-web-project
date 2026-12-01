@@ -2,6 +2,11 @@ import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { calendarApiEnabled, calendarRequest, demoUserId, desktopPreviewEnabled } from '../../api/calendar';
 
+export function DemoControls() {
+  if (!calendarApiEnabled && !desktopPreviewEnabled) return null;
+  return <details className="demo-controls"><summary>개발용 데모 계정 설정</summary><LocalDatabaseBanner /></details>;
+}
+
 export default function LocalDatabaseBanner() {
   const { pathname } = useLocation();
   const [demoUsers, setDemoUsers] = useState([]);

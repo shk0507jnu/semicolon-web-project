@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from workspaces import migrate_workspaces
 from notice_parser import create_parser_router, init_parser_db
 from work_constraints import create_constraints_router
+from optimizer import init_optimizer_db, create_optimizer_router
 
 DB_PATH = os.environ.get(
     "CALENDAR_DB",
@@ -98,6 +99,7 @@ def init_db() -> None:
         conn.commit()
         migrate_workspaces(conn)
         init_parser_db(conn)
+        init_optimizer_db(conn)
     finally:
         conn.close()
 
@@ -155,6 +157,7 @@ def get_today() -> date:  # 테스트에서 덮어쓸 수 있도록 의존성으
 
 app.include_router(create_parser_router(get_conn, current_member, require_editor))
 app.include_router(create_constraints_router(get_conn, current_member, require_editor))
+app.include_router(create_optimizer_router(get_conn, current_member, require_editor))
 
 
 @app.get('/api/demo-users', tags=['로컬 데모'])

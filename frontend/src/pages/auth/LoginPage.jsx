@@ -29,6 +29,7 @@ export default function LoginPage() {
   const signedUp = location.state?.signedUpEmail;
   const [form, setForm] = useState({ email: signedUp ?? location.state?.prefillEmail ?? '', password: '', remember: false });
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
   // 로그인 후에는 원래 가려던 화면(예: 10 초대 링크)으로, 없으면 03 워크스페이스 선택으로
   const from = location.state?.from;
@@ -40,6 +41,7 @@ export default function LoginPage() {
     const { name, type, value, checked } = e.target;
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     setError(null);
+    setNotice('');
   };
 
   const handleSubmit = async (e) => {
@@ -52,9 +54,8 @@ export default function LoginPage() {
     else setError(result);
   };
 
-  const handleSocialLogin = (providerId) => {
-    // TODO: 백엔드와 소셜 로그인(OAuth) 방식 정해지면 연결
-    console.log('소셜 로그인', providerId);
+  const handleSocialLogin = () => {
+    setNotice('간편 로그인은 준비 중이에요. 이메일로 로그인해 주세요.');
   };
 
   return (
@@ -81,15 +82,15 @@ export default function LoginPage() {
           required
         />
 
-        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="auth-options">
           <Checkbox label="로그인 유지" name="remember" checked={form.remember} onChange={handleChange} />
-          {/* TODO: 비밀번호 찾기 화면은 사이트맵에 없어서 형한테 확인 필요 */}
-          <button type="button" className="min-h-11 shrink-0 text-xs leading-5 font-medium text-darkblue underline">
+          <button type="button" onClick={() => setNotice('비밀번호 찾기는 준비 중이에요. 로그인할 수 있다면 내 정보에서 비밀번호를 변경할 수 있어요.')} className="min-h-11 shrink-0 text-xs leading-5 font-medium text-darkblue underline">
             비밀번호 찾기
           </button>
         </div>
 
         {signedUp && !error && <Callout>가입이 완료됐어요. 비밀번호를 입력해서 로그인해 주세요.</Callout>}
+        {notice && <Callout><span role="status">{notice}</span></Callout>}
         {error && (
           <Callout tone="danger">
             {error.message}

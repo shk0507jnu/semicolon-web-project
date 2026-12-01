@@ -180,7 +180,7 @@ def test_context_only_returns_workspace_events_and_limits_range(client):
     path = '/api/work-constraints/context'
     result = client.get(path, headers=EDITOR, params={'start_date':'2026-11-23','end_date':'2026-11-29'})
     assert result.status_code == 200
-    assert len(result.json()['events']) == 1 and not result.json()['optimizer_available']
+    assert len(result.json()['events']) == 1 and result.json()['optimizer_available']
     assert client.get(path, headers=EDITOR, params={'start_date':'2026-01-01','end_date':'2026-12-31'}).status_code == 422
 
 

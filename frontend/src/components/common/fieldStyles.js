@@ -8,4 +8,4 @@ export const LABEL_CLASS = {
 };
 
 export const INPUT_BASE_CLASS =
-  'w-full min-w-0 rounded-xl border border-line bg-canvas px-3 text-base text-ink outline-none transition placeholder:text-muted focus:border-darkblue focus:bg-white';
+  'app-input w-full min-w-0 rounded-[9px] border border-line bg-white px-3 text-base text-ink outline-none transition placeholder:text-muted focus:border-darkblue focus:ring-2 focus:ring-primary-soft disabled:bg-canvas disabled:text-muted';

@@ -14,7 +14,7 @@ export default function ParsedNoticeCard({ parser, workspaceName, onRetry, onEdi
   const firstDate = result?.items.find(item => item.calendar_eligible)?.start_date;
 
   return (
-    <section aria-label="공지 분석 결과" aria-busy={busy} className={`flex min-w-0 flex-col gap-3 rounded-2xl border border-line p-3 ${saved ? 'bg-success-bg' : 'bg-primary-soft'}`}>
+    <section aria-label="공지 분석 결과" aria-busy={busy} className={`flex min-w-0 flex-col gap-3 rounded-xl border border-line p-3 ${saved ? 'bg-success-bg' : 'bg-primary-soft'}`}>
       <p className="flex items-start gap-2 text-sm font-bold text-darkblue">
         {saved ? <CheckIcon size={18} className="shrink-0" /> : <CalendarIcon size={18} className="shrink-0" />}
         <span>{title}</span>
@@ -33,7 +33,7 @@ export default function ParsedNoticeCard({ parser, workspaceName, onRetry, onEdi
       ))}
       {error && <p role="alert" className="text-xs leading-[18px] text-danger">{error}</p>}
       {!saved && result?.errors.map((message, index) => <p key={index} className="text-xs leading-[18px] text-danger">{message}</p>)}
-      {!!result?.constraint_count && <p className="text-xs leading-[18px] text-muted">근무 조건은 DB에 저장하며, 자동 배치 화면은 예시로 제공해요.</p>}
+      {!!result?.constraint_count && <p className="text-xs leading-[18px] text-muted">저장한 근무 조건으로 자동 배치안을 만들고, 검토 후 달력에 반영할 수 있어요.</p>}
       {saved ? (
         <>
           {!!result?.calendar_count && <button type="button" className={`${BUTTON} border border-line bg-white text-darkblue`} onClick={() => onOpenCalendar(firstDate)}>달력에서 보기</button>}
@@ -41,7 +41,7 @@ export default function ParsedNoticeCard({ parser, workspaceName, onRetry, onEdi
         </>
       ) : (
         <>
-          {result?.can_confirm && <button type="button" disabled={busy} className={`${BUTTON} bg-primary text-ink-strong`} onClick={onConfirm}>
+          {result?.can_confirm && <button type="button" disabled={busy} className={`${BUTTON} bg-darkblue text-white`} onClick={onConfirm}>
             {status === 'saving' ? '저장 중…' : `확인한 ${result.constraint_count ? `조건 ${result.constraint_count}건` : ''}${result.constraint_count && result.calendar_count ? ' · ' : ''}${result.calendar_count ? `일정 ${result.calendar_count}건` : ''} 저장`}
           </button>}
           {result && <button type="button" disabled={busy} className={`${BUTTON} border border-darkblue bg-white text-darkblue`} onClick={onReview}>분석 결과 검토 · 수정</button>}

@@ -4,6 +4,8 @@ import { calendarRequest } from '../../api/calendar';
 import ApiState from '../../components/calendar/ApiState';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
+import EmptyState from '../../components/common/EmptyState';
+import { SwapIcon } from '../../components/common/Icons';
 import DateField from '../../components/common/DateField';
 import PageHeading from '../../components/common/PageHeading';
 import SelectField from '../../components/common/SelectField';
@@ -32,7 +34,7 @@ export function ApiSwapCreate() {
       navigate(generatePath(PATHS.swaps, {workspaceId}));
     } catch(e) {setError(e.message);state.reload();} finally {setBusy(false);}
   }
-  return <form onSubmit={save} className="flex flex-col gap-5 p-4">
+  return <form onSubmit={save} className="page-content">
     <PageHeading eyebrow={eyebrow} title="대타 요청하기" description="본인에게 배정된 앞으로의 일정을 선택하세요." />
     <Card title="요청할 일정">
       <DateField label="날짜" value={date} onChange={next=>{setDate(next);setEventId('');}} />
@@ -60,19 +62,21 @@ export function ApiSwapList() {
     try {await calendarRequest(`/substitute-requests/${id}`, {workspaceId,method:'PATCH',body:{action}});state.reload();}
     catch(e) {setError(e.message);} finally {setBusy(null);}
   }
-  return <div className="flex flex-col gap-5 p-4">
+  return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title="대타 요청" description="수락하면 해당 일정의 담당자가 변경됩니다." />
-    <div className="flex gap-2"><Button variant={mine?'soft':'primary'} onClick={()=>setMine(false)}>전체 요청</Button><Button variant={mine?'primary':'soft'} onClick={()=>setMine(true)}>내 요청</Button></div>
+    <div className="segmented-control" aria-label="대타 요청 범위"><Button variant={mine?'soft':'primary'} aria-pressed={!mine} onClick={()=>setMine(false)}>전체 요청</Button><Button variant={mine?'primary':'soft'} aria-pressed={mine} onClick={()=>setMine(true)}>내 요청</Button></div>
     <ApiState {...state} />
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {requests?.items.map(r=><Card key={r.id} title={`${r.start_date} · ${STATUS[r.status]}`}>
-      <p className="text-sm text-ink-strong">{r.title} · {r.requester_name}</p>
-      <p className="text-xs text-muted">{r.start_time || '종일'}{r.end_time ? `–${r.end_time}` : ''} · {r.reason || '사유 없음'}</p>
+    {requests?.items.map(r=><Card key={r.id}>
+      <div className="flex items-center justify-between gap-2"><span className="status-badge" data-status={r.status}>{STATUS[r.status]}</span><span className="text-xs text-muted">{r.requester_name}</span></div>
+      <h2>{r.title}</h2>
+      <p className="text-sm text-ink">{r.start_date.replaceAll('-','. ')} · {r.start_time || '종일'}{r.end_time ? `–${r.end_time}` : ''}</p>
+      {r.reason && <p className="text-xs leading-5 text-muted">{r.reason}</p>}
       {r.status==='pending' && (r.requester_id===me.id
         ? <Button variant="soft" disabled={busy!==null} onClick={()=>act(r.id,'cancel')}>요청 취소</Button>
         : <Button disabled={busy!==null || r.start_date<actualToday()} onClick={()=>act(r.id,'accept')}>대타 수락</Button>)}
     </Card>)}
-    {requests?.items.length===0 && <Card><p className="text-sm text-muted">등록된 대타 요청이 없어요.</p></Card>}
-    <Button variant="soft" onClick={()=>navigate(generatePath(PATHS.swapNew,{workspaceId}))}>+ 대타 요청 작성</Button>
+    {requests?.items.length===0 && <Card><EmptyState icon={SwapIcon} title={mine ? '내 요청이 없어요' : '모집 중인 요청이 없어요'} description="대신 근무할 동료가 필요하면 대타를 요청하세요." /></Card>}
+    <Button onClick={()=>navigate(generatePath(PATHS.swapNew,{workspaceId}))}>+ 대타 요청 작성</Button>
   </div>;
 }

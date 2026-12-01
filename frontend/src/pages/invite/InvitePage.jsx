@@ -22,7 +22,7 @@ export default function InvitePage() {
   if (!invite) {
     // 디자인 없음 → 임시 화면
     return (
-      <div className="flex flex-col gap-5 p-4">
+      <div className="page-content">
         <PageHeading eyebrow="WORKSPACE INVITATION" title="초대 링크를 확인해주세요" description="만료되었거나 잘못된 초대 링크예요." />
         <Button variant="soft" onClick={() => navigate(PATHS.workspaces)}>
           내 워크스페이스로 가기
@@ -40,7 +40,7 @@ export default function InvitePage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading
         eyebrow="WORKSPACE INVITATION"
         title="함께 일할 준비되셨나요?"

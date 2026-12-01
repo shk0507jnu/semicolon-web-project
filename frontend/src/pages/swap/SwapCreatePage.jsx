@@ -53,7 +53,7 @@ function MockSwapCreatePage() {
   const hours = shift ? timeToHours(shift.end) - timeToHours(shift.start) : 0;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-4">
+    <form onSubmit={handleSubmit} className="page-content">
       <PageHeading eyebrow={eyebrow} title="대타 요청하기" description="대신 근무해줄 동료를 찾아보세요." />
 
       <Card title="요청할 근무">

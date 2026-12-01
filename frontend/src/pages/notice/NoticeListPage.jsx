@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
+import EmptyState from '../../components/common/EmptyState';
+import { BellIcon } from '../../components/common/Icons';
 import ListRow from '../../components/common/ListRow';
 import PageHeading from '../../components/common/PageHeading';
 import TextField from '../../components/common/TextField';
@@ -24,12 +26,11 @@ export default function NoticeListPage() {
   );
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="워크스페이스 공지" description="팀의 새로운 소식을 확인하세요." />
 
-      <Card title="공지 검색">
         <TextField
-          label="검색어"
+          label="공지 검색"
           labelSize="sm"
           type="search"
           placeholder="제목 또는 내용을 입력하세요"
@@ -37,13 +38,10 @@ export default function NoticeListPage() {
           disabled={!available}
           onChange={(e) => setQuery(e.target.value)}
         />
-      </Card>
 
       <Card title={q ? `검색 결과 · ${filtered.length}` : `전체 공지 · ${filtered.length}`}>
         {filtered.length === 0 ? (
-          <p className="text-sm leading-[21px] text-muted">
-            {!available ? '공지 기능을 준비하고 있어요. 연결이 완료되면 이곳에서 팀의 공지를 확인할 수 있어요.' : q ? '검색 결과가 없어요.' : '아직 등록된 공지가 없어요.'}
-          </p>
+          <EmptyState icon={BellIcon} title={!available ? '공지 기능을 준비하고 있어요' : q ? '검색 결과가 없어요' : '아직 등록된 공지가 없어요'} description={!available ? '연결이 완료되면 이곳에서 팀의 공지를 확인할 수 있어요.' : q ? '다른 검색어로 다시 찾아보세요.' : '새 공지가 등록되면 이곳에 표시돼요.'} />
         ) : (
           filtered.map((n) => (
             <ListRow

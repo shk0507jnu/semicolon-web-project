@@ -1,0 +1,79 @@
+/* Shared ShiftLink visual system, extended from the approved scheduling design. */
+.page-content { display: flex; min-width: 0; flex-direction: column; gap: 20px; padding: 16px 16px 24px; }
+.workflow-page { gap: 16px; }
+.page-content.optimizer-page { gap: 0; }
+.page-heading + .app-card { margin-top: 0; }
+.app-card h2 { font-size: 15px; line-height: 24px; font-weight: 600; color: var(--color-ink); }
+.app-card > .app-list-row:not([aria-pressed]) { border-color: transparent; border-bottom-color: var(--color-line); border-radius: 0; padding: 8px 0 12px; }
+.app-card > .app-list-row:not([aria-pressed]):last-child { border-bottom-color: transparent; padding-bottom: 0; }
+.app-button[data-variant="primary"] { font-weight: 600; }
+.app-button:disabled:active { transform: none; }
+.app-input[aria-invalid="true"] { border-color: var(--color-danger); }
+.app-input, .day-timeline, .payroll-summary { font-variant-numeric: tabular-nums; }
+.segmented-control { display: flex; gap: 4px; min-width: 0; padding: 4px; border-radius: 10px; background: #f3f6f9; }
+.segmented-control > button, .segmented-control > a { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; justify-content: center; padding: 6px 8px; border: 0; border-radius: 7px; font-size: 13px; line-height: 20px; font-weight: 500; text-align: center; background: transparent; color: var(--color-muted); transition: background-color 140ms, color 140ms; }
+.segmented-control > [aria-pressed="true"], .segmented-control > [aria-current="page"] { background: var(--color-darkblue); color: white; }
+.segmented-control > :focus-visible { outline: 2px solid var(--color-darkblue); outline-offset: 2px; }
+.segmented-control > :active { transform: scale(.98); }
+.demo-controls { margin: 0 16px 16px; border-top: 1px solid var(--color-line); color: var(--color-muted); font-size: 11px; }
+.demo-controls > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.demo-controls > summary::after { content: '⌄'; }
+.demo-controls[open] > summary::after { content: '⌃'; }
+.demo-controls > aside { padding: 12px; border: 0; border-radius: 9px; }
+.demo-controls label { flex-wrap: wrap; }
+.demo-controls select { min-height: 44px; max-width: 100%; }
+.auth-page { padding: 24px 16px; }
+.auth-content { width: 100%; display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; }
+.auth-content form { gap: 16px; }
+.auth-options { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+.auth-options > button { min-height: 44px; color: var(--color-muted); font-size: 12px; text-decoration: none; }
+.auth-options > button:hover { color: var(--color-darkblue); }
+.auth-content .app-button[data-variant="social"] { justify-content: flex-start; padding-left: 22%; }
+.workspace-list { display: flex; flex-direction: column; gap: 10px; }
+.workspace-list-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 15px; font-weight: 600; }
+.workspace-list-heading span { color: var(--color-darkblue); font-size: 12px; }
+.workspace-card { display: flex; width: 100%; min-width: 0; align-items: center; gap: 12px; padding: 16px 14px; text-align: left; border: 1px solid var(--color-line); border-radius: 12px; background: white; transition: border-color 140ms, background-color 140ms; }
+.workspace-card:not(:disabled):hover { border-color: #a9cadf; background: #f8fcff; }
+.workspace-card:not(:disabled):active { background: var(--color-primary-soft); }
+.workspace-card:focus-visible { outline: 2px solid var(--color-darkblue); outline-offset: 2px; }
+.workspace-card:disabled { opacity: .5; cursor: not-allowed; }
+.workspace-avatar, .member-avatar { display: grid; flex-shrink: 0; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--color-primary-soft); color: var(--color-darkblue); font-size: 14px; font-weight: 600; }
+.workspace-copy { min-width: 0; flex: 1; }
+.workspace-card-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 15px; line-height: 23px; font-weight: 600; }
+.workspace-card-summary { display: block; margin-top: 6px; color: var(--color-muted); font-size: 12px; line-height: 20px; }
+.role-badge, .status-badge { display: inline-flex; flex-shrink: 0; padding: 2px 7px; border-radius: 5px; background: #f0f4f7; font-size: 10px; line-height: 18px; font-weight: 500; color: #526775; }
+.role-badge[data-admin="true"], .status-badge[data-status="pending"] { color: var(--color-darkblue); background: var(--color-primary-soft); }
+.status-badge[data-status="accepted"] { background: var(--color-success-bg); color: var(--color-success); }
+.member-list { display: flex; flex-direction: column; }
+.member-row { display: flex; align-items: center; gap: 12px; min-height: 72px; border-bottom: 1px solid var(--color-line); }
+.member-row:last-child { border-bottom: 0; }
+.member-row > strong { min-width: 0; flex: 1; font-size: 14px; font-weight: 500; }
+.member-avatar { width: 34px; height: 34px; border-radius: 50%; font-size: 12px; }
+.profile-summary { display: flex; align-items: center; gap: 14px; }
+.profile-summary .member-avatar { width: 48px; height: 48px; font-size: 16px; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 10px; text-align: center; }
+.empty-state-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #f0f6fa; color: var(--color-darkblue); }
+.empty-state h2 { font-size: 15px; line-height: 24px; font-weight: 600; }
+.empty-state p { max-width: 280px; font-size: 12px; line-height: 21px; color: var(--color-muted); }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.calendar-toolbar > button { display: grid; flex-shrink: 0; width: 44px; height: 44px; place-items: center; border-radius: 8px; color: var(--color-darkblue); background: #f3f6f9; font-size: 22px; }
+.calendar-toolbar > button:disabled { opacity: .3; }
+.calendar-month { position: relative; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 17px; font-weight: 600; }
+.calendar-month input { position: absolute; inset: 0; width: 100%; min-width: 0; opacity: 0; cursor: pointer; }
+.calendar-month:focus-within { outline: 2px solid var(--color-darkblue); outline-offset: 3px; border-radius: 4px; }
+.month-calendar { display: flex; flex-direction: column; gap: 4px; }
+.calendar-day { border-radius: 8px; border: 0; background: white; color: var(--color-ink); }
+.calendar-day[aria-pressed="true"] { background: var(--color-darkblue); color: white; }
+.calendar-day:focus-visible { outline: 2px solid var(--color-darkblue); outline-offset: 1px; }
+.calendar-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--color-darkblue); }
+.calendar-day[aria-pressed="true"] .calendar-dot { background: white; }
+.day-timeline { display: flex; flex-direction: column; gap: 6px; }
+.day-timeline-axis { display: flex; justify-content: space-between; color: var(--color-muted); font-size: 10px; line-height: 16px; }
+.day-timeline-track { position: relative; height: 30px; overflow: hidden; border-radius: 5px; background: #f0f3f6; background-image: linear-gradient(to right, transparent calc(100% - 1px), #dce4eb 0); background-size: 25% 100%; }
+.day-timeline[data-compact="true"] .day-timeline-track { height: 20px; }
+.day-timeline-bar { position: absolute; top: 0; height: 100%; border-radius: 4px; background: var(--color-darkblue); }
+.dashboard-secondary-value { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--color-darkblue); }
+.payroll-summary { background: #f5fafe; }
+.chat-panel { border-radius: 14px; border-color: #cbdce7; box-shadow: 0 10px 28px rgb(23 65 91 / 12%); }
+@media (prefers-reduced-motion: reduce) { .app-button, .workspace-card, .segmented-control > * { transition: none; } .app-button:active, .segmented-control > :active { transform: none; } }
+@media (max-width: 350px) { .page-content { gap: 16px; } .page-content.optimizer-page { gap: 0; } .app-card { padding: 12px; } .auth-content .app-button[data-variant="social"] { padding-left: 15%; } }

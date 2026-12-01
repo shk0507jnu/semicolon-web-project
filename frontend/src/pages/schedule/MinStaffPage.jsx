@@ -44,7 +44,7 @@ function MockMinStaffPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="최소 근무 인원" description="시간대별 필요한 근무자 수를 정해주세요." />
 
       <Card title="요일별 최소 인원">

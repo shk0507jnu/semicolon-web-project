@@ -23,7 +23,7 @@ const shiftLabel = start => {
 
 const BUTTON = 'flex h-11 items-center justify-center rounded-xl px-4 text-sm leading-[21px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue';
 const SECONDARY = `${BUTTON} border border-line bg-white text-darkblue hover:bg-primary-soft`;
-const PRIMARY = `${BUTTON} bg-primary text-ink-strong hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100`;
+const PRIMARY = `${BUTTON} bg-darkblue text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100`;
 
 export default function ScheduleCard({ schedule, workspaceId, workspaceName, memberNames, onChange, onOpenCalendar }) {
   const { addShift } = useChat();
@@ -46,7 +46,7 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
 
   if (status === 'editing' && form) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-primary-soft p-3">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-primary-soft p-3">
         <p className="flex items-center gap-1.5 text-sm leading-[21px] font-medium text-darkblue">
           <CalendarIcon size={18} />
           일정 수정
@@ -74,7 +74,7 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
 
   if (status === 'unparsed') {
     return (
-      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-primary-soft p-3" role="status">
+      <div className="flex flex-col gap-2 rounded-xl border border-line bg-primary-soft p-3" role="status">
         <p className="flex items-center gap-1.5 text-sm leading-[21px] font-medium text-darkblue">
           <CalendarIcon size={18} />
           {schedule.reason === 'time' ? '근무 시간을 찾지 못했어요' : '일정을 찾지 못했어요'}
@@ -90,7 +90,7 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
   }
 
   return (
-    <div className={`flex flex-col gap-2 rounded-2xl border border-line p-3 ${added ? 'bg-success-bg' : 'bg-primary-soft'}`} role="status">
+    <div className={`flex flex-col gap-2 rounded-xl border border-line p-3 ${added ? 'bg-success-bg' : 'bg-primary-soft'}`} role="status">
       <p className={`flex items-center gap-1.5 text-sm leading-[21px] font-medium ${added ? 'text-success' : 'text-darkblue'}`}>
         {added ? <CheckIcon size={18} /> : <CalendarIcon size={18} />}
         {added ? (schedule.duplicate ? '이미 달력에 있는 일정이에요' : '달력에 추가했어요') : '일정 1건을 찾았어요'}
