@@ -38,7 +38,9 @@ npm run dev -- --host 127.0.0.1 --port 5173 --configLoader native
 
 ```powershell
 npm run build -- --configLoader native
-node --test src/utils/*.test.mjs src/db/*.test.mjs
+npm test
 ```
 
 공통 색상과 레이아웃은 `src/index.css`, 전체 페이지의 공통 디자인은 `src/styles/redesign.css`, 자동 근무 배치 화면은 `src/styles/optimizer.css`에서 관리합니다.
+
+`src/pages`는 화면, `src/components`는 공통 UI, `src/api`는 서버 연결, `src/db`는 브라우저 로컬 DB입니다. 화면 확인용 예시 데이터는 `src/mocks`, 정적 이미지는 `public`과 `src/assets`에 있습니다.

@@ -105,13 +105,13 @@ Gemini의 날짜 생략·월 경계 추론은 원본 파서 동작을 따른다.
 저장소 루트:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest backend/calendar_api -q
+.\.venv\Scripts\python.exe -m pytest -q
 cd frontend
-node --test src/utils/calendarModel.test.mjs src/utils/payrollModel.test.mjs
+npm test
 npm run build -- --configLoader native
 ```
 
-테스트는 임시 DB를 새로 만들며 실행 중인 `calendar.db`를 변경하지 않는다.
+테스트는 `tests/`, 기록 기반 검증 데이터는 `tests/fixtures/`에 있다. 저장소 루트의 `pytest.ini`가 테스트 위치와 모듈 경로를 설정한다. 테스트는 임시 DB를 새로 만들며 실행 중인 `calendar.db`를 변경하지 않는다.
 2026-12-01 기준 백엔드 188개, 프런트엔드 30개 테스트 통과. 자동 배치는 파싱 조건 반영, 기존 일정 보존, 인원 부족, 동명이인, 워크스페이스 격리, 변경된 조건에 대한 저장 차단, 동시 확정의 중복 방지를 포함한다.
 
 참고한 공식 문서: [FastAPI SQL 데이터베이스](https://fastapi.tiangolo.com/tutorial/sql-databases/), [Vite 프록시](https://vite.dev/config/server-options#server-proxy).

@@ -2,6 +2,11 @@
 
 아르바이트와 교대근무 팀을 위한 모바일 웹 프로젝트입니다. 워크스페이스별로 일정을 관리하고, 공지에 적힌 근무 조건을 분석해 근무표를 추천합니다.
 
+<p>
+  <img src="docs/images/calendar.jpg" width="250" alt="월간 근무 달력과 하루 시간대별 근무 막대" />
+  <img src="docs/images/automatic-schedule.jpg" width="250" alt="필수 조건을 충족한 자동 근무표와 개인별 근무 시간" />
+</p>
+
 ## 주요 기능
 
 - **근무 관리:** 월간 달력, 0–24시 근무 막대, 최소 인원 설정, 대타 요청
@@ -24,6 +29,18 @@
 - [DB 명세 비교](docs/notion-db-compatibility.md)
 
 Gemini를 사용하는 공지 분석은 서버의 `GOOGLE_API_KEY` 설정이 필요합니다. 규칙 기반 분석과 자동 근무 배치는 API 키 없이 실행할 수 있습니다.
+
+## 폴더 구성
+
+| 위치 | 내용 |
+| --- | --- |
+| [frontend](frontend) | React 화면, 공통 컴포넌트, API 연결, 브라우저 로컬 DB |
+| [backend/calendar_api](backend/calendar_api) | FastAPI 서버, 달력 DB, 공지 파서, 자동 근무 배치 |
+| [backend/calendar_api/tests](backend/calendar_api/tests) | API·파서·자동 배치 테스트와 검증용 데이터 |
+| [desktop](desktop) | Windows 실행파일 런처와 패키징 스크립트 |
+| [docs](docs) | DB 참고 문서와 README용 화면 이미지 |
+
+개인 API 키, 로컬 DB, 빌드 결과물은 저장소에 포함하지 않습니다.
 
 ## 현재 구현 범위
 

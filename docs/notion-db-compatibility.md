@@ -1,5 +1,7 @@
 # 노션 DB 명세 적용 결과
 
+> 2026-11-07 당시의 비교 기록입니다. 현재 파서·휴가·근무 조건·자동 배치 연결 상태는 [백엔드 README](../backend/calendar_api/README.md)를 참고하세요.
+
 참조: [정지운 · 백엔드 DB](https://app.notion.com/p/3dd91152e1e180fb99c6f47003c51220)
 확인일: 2026-11-07. 첨부 `shiftopt.db`와 `calendar_api.zip`을 읽고 비교했다.
 
