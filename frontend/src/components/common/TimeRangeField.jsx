@@ -12,17 +12,18 @@ const TIME_OPTIONS = Array.from({ length: (24 * 60) / STEP_MINUTES + 1 }, (_, i)
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }); // '00:00' ~ '24:00'
 
-const SELECT_CLASS = 'cursor-pointer appearance-none bg-transparent text-sm leading-5 text-ink outline-none';
+const SELECT_CLASS = 'h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-center text-base leading-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-darkblue rounded-lg';
 
-export default function TimeRangeField({ label, value, onChange, labelSize = 'sm' }) {
+export default function TimeRangeField({ label, value, onChange, labelSize = 'sm', allowOvernight = false }) {
   const id = useId();
+  const options = [...new Set([...TIME_OPTIONS, value.start, value.end].filter(Boolean))].sort();
 
   return (
     <div className="flex w-full flex-col gap-2">
       <label htmlFor={`${id}-start`} className={LABEL_CLASS[labelSize]}>
         {label}
       </label>
-      <div className="flex h-12 w-full items-center gap-2 rounded-xl border border-line bg-canvas px-3 transition focus-within:border-darkblue focus-within:bg-white">
+      <div className="flex h-12 w-full items-center gap-2 rounded-[9px] border border-line bg-white px-3 transition focus-within:border-darkblue focus-within:bg-white">
         <select
           id={`${id}-start`}
           aria-label={`${label} 시작`}
@@ -30,12 +31,12 @@ export default function TimeRangeField({ label, value, onChange, labelSize = 'sm
           onChange={(e) => {
             const start = e.target.value;
             // 시작이 끝과 같거나 늦어지면 끝 시간을 시작 바로 다음 칸으로 밀어줘
-            const end = value.end > start ? value.end : TIME_OPTIONS[TIME_OPTIONS.indexOf(start) + 1];
+            const end = allowOvernight || value.end > start ? value.end : options[options.indexOf(start) + 1];
             onChange({ start, end });
           }}
           className={SELECT_CLASS}
         >
-          {TIME_OPTIONS.slice(0, -1).map((t) => (
+          {options.filter(t => t !== '24:00').map((t) => (
             <option key={t} value={t}>
               {t}
             </option>
@@ -51,7 +52,7 @@ export default function TimeRangeField({ label, value, onChange, labelSize = 'sm
           className={SELECT_CLASS}
         >
           {/* 끝 시간은 시작 시간보다 뒤만 고를 수 있어 */}
-          {TIME_OPTIONS.filter((t) => t > value.start).map((t) => (
+          {options.filter((t) => allowOvernight || t > value.start).map((t) => (
             <option key={t} value={t}>
               {t}
             </option>

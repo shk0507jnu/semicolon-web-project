@@ -1,13 +1,7 @@
-import { FIGMA_ASSETS } from '../../assets';
-
 // 가운데 글자가 있는 구분선 (피그마: Alternative divider)
 function Line() {
   return (
-    <div className="relative h-0 min-w-px flex-1">
-      <div className="absolute inset-[-1px_0_0_0]">
-        <img src={FIGMA_ASSETS.divider} alt="" className="block size-full max-w-none" />
-      </div>
-    </div>
+    <span className="h-px min-w-0 flex-1 bg-line" aria-hidden="true" />
   );
 }
 

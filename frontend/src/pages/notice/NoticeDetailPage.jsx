@@ -19,7 +19,7 @@ export default function NoticeDetailPage() {
   if (!notice) {
     // 디자인 없음 → 임시 화면
     return (
-      <div className="flex flex-col gap-5 p-4">
+      <div className="page-content">
         <PageHeading eyebrow={eyebrow} title="공지 상세" description="삭제되었거나 없는 공지예요." />
         <Button variant="soft" onClick={goToList}>
           목록으로
@@ -29,7 +29,7 @@ export default function NoticeDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading
         eyebrow={eyebrow}
         title="공지 상세"

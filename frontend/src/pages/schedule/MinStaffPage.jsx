@@ -1,3 +1,5 @@
+import { calendarApiEnabled } from '../../api/calendar';
+import { ApiMinStaff } from './ApiSchedulePages';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../components/common/Button';
@@ -13,7 +15,7 @@ import { MOCK_STAFFING_RULES } from '../../mocks/data';
 import { formatDaysSummary, formatDaysTitle } from '../../utils/staffing';
 
 // 08 최소 근무 인원 설정 (피그마: 08 최소 근무 인원 설정, 1:52) — 관리자 화면
-export default function MinStaffPage() {
+function MockMinStaffPage() {
   const navigate = useNavigate();
   const { eyebrow } = useRouteWorkspace();
 
@@ -42,7 +44,7 @@ export default function MinStaffPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="최소 근무 인원" description="시간대별 필요한 근무자 수를 정해주세요." />
 
       <Card title="요일별 최소 인원">
@@ -78,4 +80,8 @@ export default function MinStaffPage() {
       </p>
     </div>
   );
+}
+
+export default function MinStaffPage() {
+  return calendarApiEnabled ? <ApiMinStaff /> : <MockMinStaffPage />;
 }

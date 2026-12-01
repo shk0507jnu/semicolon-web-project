@@ -1,3 +1,5 @@
+import { calendarApiEnabled } from '../../api/calendar';
+import { ApiSwapList } from './ApiSwapPages';
 import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import Button from '../../components/common/Button';
@@ -19,7 +21,7 @@ const FILTERS = [
 const STATUS_LABEL = { open: '모집 중', applied: '지원 완료', approved: '승인 완료' };
 
 // 11 대타 요청 목록 (피그마: 11 대타 요청 목록, 1:52)
-export default function SwapListPage() {
+function MockSwapListPage() {
   const navigate = useNavigate();
   const { workspaceId, eyebrow } = useRouteWorkspace();
   const { requests, applyToRequest } = useSwaps();
@@ -51,7 +53,7 @@ export default function SwapListPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="대타 요청" description="동료의 빈 근무 시간을 함께 채워주세요." />
 
       <Card title="모집 중인 요청" tone="soft">
@@ -115,4 +117,8 @@ export default function SwapListPage() {
       </Button>
     </div>
   );
+}
+
+export default function SwapListPage() {
+  return calendarApiEnabled ? <ApiSwapList /> : <MockSwapListPage />;
 }

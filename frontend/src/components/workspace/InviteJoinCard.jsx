@@ -26,7 +26,7 @@ export default function InviteJoinCard() {
   };
 
   return (
-    <section className="flex w-full flex-col gap-3 rounded-2xl border border-line bg-primary-soft p-4">
+    <section className="flex w-full flex-col gap-3 rounded-xl border border-line bg-[#f5fafe] p-[14px]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

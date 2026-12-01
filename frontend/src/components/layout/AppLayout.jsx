@@ -1,18 +1,14 @@
 import { Outlet } from 'react-router-dom';
-import { useUser } from '../../contexts/UserContext';
-import BottomNav from './BottomNav';
-import TopNav from './TopNav';
+import { DemoControls } from './LocalDatabaseBanner';
 
-// 로그인 후 화면들의 공통 틀: 상단바 + 내용 + 하단 메뉴
+// 상단 로고와 채팅은 MobileLayout에서 모든 페이지에 제공한다.
 export default function AppLayout() {
-  const { user } = useUser();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <TopNav userName={user.name} />
+    <div className="app-content page-scroll flex flex-col">
       <main className="flex-1">
         <Outlet />
       </main>
-      <BottomNav />
+      <DemoControls />
     </div>
   );
 }

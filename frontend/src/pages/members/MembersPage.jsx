@@ -1,3 +1,5 @@
+import { calendarApiEnabled } from '../../api/calendar';
+import ApiMembersPage from './ApiMembersPage';
 import { useState } from 'react';
 import { generatePath } from 'react-router-dom';
 import Button from '../../components/common/Button';
@@ -10,7 +12,7 @@ import { MOCK_INVITE_CODES, MOCK_MEMBERS } from '../../mocks/data';
 import { PATHS } from '../../routes/paths';
 
 // 09 멤버 관리 (피그마: 09 멤버 관리, 1:52) — 관리자 화면
-export default function MembersPage() {
+function MockMembersPage() {
   const { workspaceId, eyebrow } = useRouteWorkspace();
   // TODO: 백엔드 연결 후 멤버 목록·초대 코드를 API로 받아오기
   const members = MOCK_MEMBERS;
@@ -49,7 +51,7 @@ export default function MembersPage() {
   const copyLabel = { idle: '초대 링크 복사', copied: '복사했어요!', failed: '복사에 실패했어요' }[copyState];
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="알바생·멤버 관리" description="멤버의 역할과 기본 시급을 관리하세요." />
 
       <Card title="워크스페이스 초대 링크">
@@ -78,3 +80,5 @@ export default function MembersPage() {
     </div>
   );
 }
+
+export default function MembersPage() { return calendarApiEnabled ? <ApiMembersPage /> : <MockMembersPage />; }
