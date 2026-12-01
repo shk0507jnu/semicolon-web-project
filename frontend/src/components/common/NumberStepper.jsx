@@ -14,7 +14,7 @@ export default function NumberStepper({ label, value, onChange, min = 0, max = 9
       <div
         role="group"
         aria-labelledby={labelId}
-        className="flex h-12 w-full items-center justify-between rounded-xl border border-line bg-canvas text-center"
+        className="flex h-12 w-full items-center justify-between rounded-[9px] border border-line bg-white text-center"
       >
         <StepButton label="줄이기" disabled={value <= min} onClick={() => set(value - 1)}>
           −

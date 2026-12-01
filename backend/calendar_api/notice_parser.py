@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+import optimizer
 from work_constraints import (ReviewedItem, init_constraints_db, validate_reviewed_items,
                               insert_constraints, CONSTRAINT_KINDS)
 
@@ -285,7 +286,7 @@ def create_parser_router(get_conn, current_member, require_editor):
     @router.get('/status')
     def status(user=Depends(current_member)):
         return {'gemini_available': gemini_available(), 'local_schedule_available': True,
-                'constraint_storage': True, 'optimizer_available': False}
+                'constraint_storage': True, 'optimizer_available': optimizer.available()}
 
     @router.post('/preview')
     def preview(body: PreviewIn, user=Depends(require_editor), conn=Depends(get_conn)):

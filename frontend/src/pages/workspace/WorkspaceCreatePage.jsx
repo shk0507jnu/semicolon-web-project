@@ -42,7 +42,7 @@ export default function WorkspaceCreatePage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading
         // 피그마 예시는 '카페 알바 · 워크스페이스' → 지금 선택된 워크스페이스 이름을 보여줘
         eyebrow={currentWorkspace ? `${currentWorkspace.name} · 워크스페이스` : '워크스페이스'}

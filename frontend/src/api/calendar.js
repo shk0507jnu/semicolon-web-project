@@ -29,9 +29,10 @@ export async function calendarRequest(path, { workspaceId, signal, method = 'GET
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    const detail = typeof payload.detail === 'string' ? payload.detail : response.status >= 500
+    const fieldErrors = Array.isArray(payload.detail) ? payload.detail.map(e=>e.msg?.replace(/^Value error, /,'')).filter(Boolean).join(' ') : '';
+    const detail = typeof payload.detail === 'string' ? payload.detail : fieldErrors || (response.status >= 500
       ? '서버에서 일정을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'
-      : '입력값을 확인해주세요.';
+      : '입력값을 확인해주세요.');
     throw new Error(detail);
   }
   if (response.status === 204) return null;

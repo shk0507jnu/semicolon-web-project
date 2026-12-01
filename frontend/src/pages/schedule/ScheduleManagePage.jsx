@@ -56,7 +56,7 @@ function MockScheduleManagePage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="근무 배치 관리" description={`${formatMonthDayWeekday(date)} · 관리자`} />
 
       <Card title="배치할 근무">

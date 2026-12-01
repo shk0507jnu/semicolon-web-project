@@ -117,9 +117,7 @@ export default function FloatingChat({ publicPage = false }) {
         aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className={`chat-launcher pointer-events-auto absolute right-4 flex size-14 items-center justify-center rounded-[28px] shadow-[0_6px_16px_rgba(23,101,143,0.25)] transition active:scale-95 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue ${
-          open ? 'bg-darkblue text-white' : 'bg-primary text-ink-strong'
-        }`}
+        className="chat-launcher pointer-events-auto absolute right-4 flex items-center justify-center rounded-full transition active:scale-95 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue"
       >
         {open ? <CloseIcon size={24} /> : <ChatIcon size={24} />}
         {!open && unread > 0 && (
@@ -269,9 +267,10 @@ function ChatPanel({ workspaceId, workspace, user, room, updateRoom, onClose, on
         followLatestRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
       }} className="chat-messages flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4" aria-live="polite">
         <p className="text-center text-[10px] leading-[15px] font-medium text-muted">{formatChatDay(today)}</p>
+        {calendarApiEnabled && <p className="rounded-xl bg-primary-soft p-3 text-xs leading-[18px] text-darkblue">일반 대화는 다른 멤버에게 전송되지 않고 새로고침하면 사라져요. 공지에서 확인한 일정·근무 조건은 저장됩니다.</p>}
         {room.messages.length === 0 && (
           <p className="py-6 text-center text-sm leading-[21px] text-muted">
-            아직 대화가 없어요.<br />동료에게 첫 메시지를 보내 보세요.
+            아직 대화가 없어요.<br />{calendarApiEnabled ? (isAdmin ? '공지로 보내기를 선택해 근무 조건을 입력해 보세요.' : '일반 대화를 미리 볼 수 있어요.') : '동료에게 첫 메시지를 보내 보세요.'}
           </p>
         )}
         {room.messages.map(message => (
@@ -333,7 +332,7 @@ function ChatPanel({ workspaceId, workspace, user, room, updateRoom, onClose, on
           <span className={`text-sm leading-[21px] font-medium ${noticeMode ? 'text-darkblue' : 'text-ink-strong'}`}>공지로 보내기</span>
         </label>
         <p className="chat-composer-hint text-xs leading-[18px] text-muted">
-          {!isAdmin ? '공지는 관리자만 보낼 수 있어요.' : noticeMode ? `분석 후 확인해서 저장 · 기준일 ${referenceDate}` : '일반 메시지로 전송해요.'}
+          {!isAdmin ? '공지는 관리자만 보낼 수 있어요.' : noticeMode ? `분석 후 확인해서 저장 · 기준일 ${referenceDate}` : calendarApiEnabled ? '일반 대화 미리보기 · 이 화면에서만 보여요.' : '일반 메시지로 전송해요.'}
         </p>
         <div className="chat-input-row flex min-w-0 items-end gap-2 rounded-xl border border-line bg-canvas p-2 focus-within:border-darkblue">
           <textarea
@@ -342,7 +341,7 @@ function ChatPanel({ workspaceId, workspace, user, room, updateRoom, onClose, on
             maxLength={2000}
             value={room.draft}
             aria-label={noticeMode ? '공지 내용' : '메시지'}
-            placeholder={noticeMode ? '공지 내용을 입력해 주세요' : '동료에게 메시지를 보내세요'}
+            placeholder={noticeMode ? '공지 내용을 입력해 주세요' : calendarApiEnabled ? '메시지를 입력해 보세요' : '동료에게 메시지를 보내세요'}
             onChange={e => updateRoom(workspaceId, { draft: e.target.value })}
             onCompositionStart={() => setComposing(true)}
             onCompositionEnd={() => setComposing(false)}
@@ -359,7 +358,7 @@ function ChatPanel({ workspaceId, workspace, user, room, updateRoom, onClose, on
             type="submit"
             disabled={!canSend}
             aria-label={noticeMode ? '공지 보내기' : '메시지 보내기'}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-ink-strong transition active:scale-95 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue disabled:cursor-not-allowed disabled:bg-track disabled:text-muted disabled:hover:brightness-100"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-darkblue text-white transition active:scale-95 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue disabled:cursor-not-allowed disabled:bg-track disabled:text-muted disabled:hover:brightness-100"
           >
             <SendIcon size={18} />
           </button>

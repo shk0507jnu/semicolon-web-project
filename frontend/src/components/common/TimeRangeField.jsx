@@ -23,7 +23,7 @@ export default function TimeRangeField({ label, value, onChange, labelSize = 'sm
       <label htmlFor={`${id}-start`} className={LABEL_CLASS[labelSize]}>
         {label}
       </label>
-      <div className="flex h-12 w-full items-center gap-2 rounded-xl border border-line bg-canvas px-3 transition focus-within:border-darkblue focus-within:bg-white">
+      <div className="flex h-12 w-full items-center gap-2 rounded-[9px] border border-line bg-white px-3 transition focus-within:border-darkblue focus-within:bg-white">
         <select
           id={`${id}-start`}
           aria-label={`${label} 시작`}

@@ -23,7 +23,7 @@ export default function PayrollHistoryPage() {
   const years = [...new Set([currentYear, currentYear - 1, currentYear - 2, year, ...source.months.map(m => Number(m.month.slice(0, 4)))])].sort((a, b) => b - a);
   const { items, paidCount, paidTotal } = payrollYearSummary(source.months, year);
 
-  return <div className="flex flex-col gap-4 p-4">
+  return <div className="page-content">
     <PageHeading title="월별 급여 내역" description={`${workspace?.name || '워크스페이스'} · ${user.name}`} />
     <PayrollTabs workspaceId={workspaceId} active="history" year={year} />
     {/* 피그마 18 '기록 없음'(1:129)에는 연도 선택이 없어서, 어느 해에도 내역이 없으면 숨겨 */}
@@ -39,7 +39,7 @@ export default function PayrollHistoryPage() {
       <span className="rounded-md bg-white px-2 py-1 text-xs text-muted">{items.length ? `${year === currentYear ? '최근 ' : ''}${items.length}개월` : '내역 없음'}</span>
     </div>}
     {items.length > 0 ? <>
-      <Card tone="soft" className="!gap-2">
+      <Card tone="soft" className="payroll-summary !gap-2">
         <p className="text-xs text-darkblue">조회 기간 지급 완료</p>
         <p className="text-[28px] leading-[42px] font-bold text-darkblue">{formatWon(paidTotal)}</p>
         <p className="text-xs leading-[18px] text-muted">{payrollPeriodLabel(items)} · 지급 완료 {paidCount}개월</p>

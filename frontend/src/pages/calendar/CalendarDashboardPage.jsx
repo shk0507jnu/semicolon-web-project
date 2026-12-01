@@ -43,7 +43,7 @@ function MockCalendarDashboardPage() {
   const monthIndex = shownDate.getMonth();
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading
         eyebrow={eyebrow}
         title="내 근무 달력"

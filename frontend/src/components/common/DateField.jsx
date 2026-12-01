@@ -15,7 +15,7 @@ export default function DateField({ label, value, onChange, labelSize = 'sm', mi
       <label htmlFor={id} className={LABEL_CLASS[labelSize]}>
         {label}
       </label>
-      <div className="relative flex h-12 w-full items-center justify-between rounded-xl border border-line bg-canvas px-3 transition focus-within:border-darkblue focus-within:bg-white">
+      <div className="relative flex h-12 w-full items-center justify-between rounded-[9px] border border-line bg-white px-3 transition focus-within:border-darkblue focus-within:bg-white">
         <span className={`${compact ? 'text-xs' : 'text-sm'} whitespace-nowrap leading-5 text-ink`}>{compact ? value?.replaceAll('-', '.') : formatDot(value)}</span>
         <span aria-hidden="true" className="flex w-4 justify-center text-sm leading-6 font-medium text-darkblue">
           ▾

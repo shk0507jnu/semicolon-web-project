@@ -51,7 +51,7 @@ function MockMembersPage() {
   const copyLabel = { idle: '초대 링크 복사', copied: '복사했어요!', failed: '복사에 실패했어요' }[copyState];
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow={eyebrow} title="알바생·멤버 관리" description="멤버의 역할과 기본 시급을 관리하세요." />
 
       <Card title="워크스페이스 초대 링크">

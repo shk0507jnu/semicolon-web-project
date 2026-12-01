@@ -58,10 +58,8 @@ export default function SignupPage() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout title="회원가입" description="계정을 만들고 함께 일할 공간에 참여하세요.">
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <h1 className="text-center text-base leading-6 font-bold text-ink">시프트링크 시작하기</h1>
-
         <TextField
           label="이름"
           name="name"

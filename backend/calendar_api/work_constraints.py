@@ -7,6 +7,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, StrictInt
 from constraint_rules import conflict_errors
+import optimizer
 
 CONSTRAINT_KINDS = {'FORBIDDEN_SHIFT', 'PREFERRED_SHIFT', 'MAX_SHIFT', 'MIN_SHIFT'}
 ITEM_KINDS = CONSTRAINT_KINDS | {'SHIFT', 'LEAVE'}
@@ -182,7 +183,7 @@ def create_constraints_router(get_conn, current_member, require_editor):
             FROM events e LEFT JOIN users u ON e.user_id=u.id WHERE e.workspace_id=?
             AND e.start_date<=? AND e.end_date>=? ORDER BY e.start_date,e.start_time''',
             (user['workspace_id'], end_date.isoformat(), start_date.isoformat()))
-        return {'events': [dict(r) for r in rows], 'optimizer_available': False}
+        return {'events': [dict(r) for r in rows], 'optimizer_available': optimizer.available()}
 
     @router.get('')
     def list_conditions(start_date: date | None = None, end_date: date | None = None,
@@ -197,7 +198,7 @@ def create_constraints_router(get_conn, current_member, require_editor):
             WHERE c.workspace_id=? AND c.active=1
             AND (? IS NULL OR c.end_date>=?) AND (? IS NULL OR c.start_date<=?)
             ORDER BY c.start_date,c.id''', (user['workspace_id'], start_date, start_date, end_date, end_date))
-        return {'items': [dict(r) for r in rows], 'optimizer_available': False}
+        return {'items': [dict(r) for r in rows], 'optimizer_available': optimizer.available()}
 
     def get_owned(conn, constraint_id, user, revision):
         row = conn.execute('SELECT * FROM work_constraints WHERE id=? AND workspace_id=? AND active=1',

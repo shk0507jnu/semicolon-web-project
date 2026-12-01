@@ -61,8 +61,8 @@ export default function MobileLayout() {
   }, [pathname]);
   return (
     <div className="min-h-dvh bg-canvas">
-      <div ref={shellRef} className="mobile-shell mx-auto w-full max-w-[393px] bg-canvas" data-bottom-nav={hasBottomNav} data-workflow={workflow}>
-        <TopNav userName={publicPage ? null : user.name} workspace={workspace}
+      <div ref={shellRef} className="mobile-shell mx-auto w-full max-w-[393px]" data-bottom-nav={hasBottomNav} data-workflow={workflow}>
+        <TopNav userName={publicPage ? null : user.name} workspace={workspace} compact
           onHome={() => shellRef.current?.querySelector('.page-scroll')?.scrollTo({ top: 0, behavior: 'instant' })} />
         <Outlet />
         <BottomNav />

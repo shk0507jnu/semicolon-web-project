@@ -18,7 +18,7 @@ export default function DashboardSections({ workspaceId }) {
 
   return <>
     <Card title="이번 달 예상 급여">
-      <p className="text-[28px] leading-[42px] font-bold text-darkblue">
+      <p className={current || payroll.available ? 'text-[28px] leading-[42px] font-bold text-darkblue' : 'dashboard-secondary-value'}>
         {current ? formatWon(current.totalPay) : payroll.available ? '0원' : '집계 준비 중'}
       </p>
       <p className="text-sm leading-[21px] text-muted">

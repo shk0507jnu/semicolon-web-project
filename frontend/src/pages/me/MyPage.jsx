@@ -55,15 +55,11 @@ export default function MyPage() {
   const toggle = (section) => setOpenSection((prev) => (prev === section ? null : section));
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="page-content">
       <PageHeading eyebrow="MY PROFILE" title="내 정보" description="계정 정보와 알림을 관리하세요." />
 
-      <Card title={user.name} tone="soft">
-        <p className="text-sm leading-[21px] text-muted">
-          {user.email}
-          <br />
-          참여 중인 워크스페이스 {workspaces.length}개
-        </p>
+      <Card tone="soft">
+        <div className="profile-summary"><span className="member-avatar" aria-hidden="true">{user.name.slice(-2,-1) || user.name.slice(0,1)}</span><div className="min-w-0"><h2>{user.name}</h2><p className="mt-1 text-xs leading-5 text-muted">{user.email}<br />참여 중인 워크스페이스 {workspaces.length}개</p></div></div>
       </Card>
 
       <Card title="기본 정보">

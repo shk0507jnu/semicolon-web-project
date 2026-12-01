@@ -7,11 +7,11 @@ export default function Card({ title, tone = 'white', onClick, children, classNa
   return (
     <Tag
       {...(onClick ? { type: 'button', onClick } : {})}
-      className={`flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-line p-4 text-left ${
-        tone === 'soft' ? 'bg-primary-soft' : 'bg-white'
+      className={`app-card flex w-full min-w-0 flex-col gap-3 rounded-xl border border-line p-[14px] text-left ${
+        tone === 'soft' ? 'bg-[#f5fafe]' : 'bg-white'
       } ${onClick ? 'transition hover:border-primary' : ''} ${className}`}
     >
-      {title && <h2 className="text-base leading-6 font-bold text-ink-strong">{title}</h2>}
+      {title && <h2 className="text-[15px] leading-6 font-semibold text-ink">{title}</h2>}
       {children}
     </Tag>
   );

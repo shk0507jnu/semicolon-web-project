@@ -9,7 +9,7 @@ export default function PlaceholderPage({ no, name }) {
       <p className="text-4xl font-bold text-darkblue">{no}</p>
       <h1 className="text-lg font-bold text-ink">{no === '404' ? '페이지를 찾을 수 없어요' : name}</h1>
       <p className="text-sm text-muted">{no === '404' ? '주소를 확인하거나 홈에서 다시 시작해주세요.' : '화면을 준비하고 있어요.'}</p>
-      <Link to={PATHS.workspaces} className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-darkblue">
+      <Link to={PATHS.workspaces} className="app-button mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-darkblue px-6 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-darkblue">
         홈으로 돌아가기
       </Link>
     </div>

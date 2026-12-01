@@ -12,9 +12,9 @@ export function Notice({ title, children, tone='soft' }) {
     {children && <div className="mt-1 text-muted">{children}</div>}
   </section>;
 }
-export function Workflow({ children, action, hint, stepKey }) {
+export function Workflow({ children, action, hint, stepKey, className = '' }) {
   useEffect(() => { document.querySelector('.page-scroll')?.scrollTo({top:0}); }, [stepKey]);
-  return <div className="flex min-w-0 flex-col gap-4 p-4 pb-6">
+  return <div className={`page-content workflow-page ${className}`}>
     {children}
     <div className="workflow-actions"><p className="text-xs leading-[18px] text-muted">{hint}</p>{action}</div>
   </div>;

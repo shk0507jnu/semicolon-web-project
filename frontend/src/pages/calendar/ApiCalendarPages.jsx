@@ -36,23 +36,22 @@ export function ApiCalendarDashboard() {
   const [calendar, day, me] = state.data || [];
   const chooseDate = date => setSearch({ date });
   const move = target => target && chooseDate(`${target.year}-${String(target.month).padStart(2, '0')}-01`);
-  return <div className="flex flex-col gap-5 p-4">
+  return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title="근무 달력" description={me ? `${me.name}님, 근무 일정을 확인하세요.` : '근무 일정을 확인하세요.'} />
-    <div className="flex gap-2">
+    <div className="segmented-control" aria-label="일정 범위">
       <Button variant={mine ? 'soft' : 'primary'} aria-pressed={!mine} onClick={() => setMine(false)}>전체 일정</Button>
       <Button variant={mine ? 'primary' : 'soft'} aria-pressed={mine} onClick={() => setMine(true)}>내 일정</Button>
     </div>
     <ApiState {...state} />
     {calendar && <>
       <Card>
-        <div className="flex items-center justify-between gap-3">
+        <div className="calendar-toolbar">
           <button type="button" aria-label="이전 달" disabled={!calendar.prev} onClick={() => move(calendar.prev)} className="size-11 shrink-0 rounded-lg bg-canvas disabled:opacity-30">‹</button>
-          <h2 className="text-base font-bold text-ink-strong">{calendar.title}</h2>
+          <label className="calendar-month"><span>{calendar.title}</span><span className="text-xs text-muted" aria-hidden="true">⌄</span>
+            <input type="month" aria-label="월 선택" value={`${year}-${String(month).padStart(2,'0')}`} min="2026-01" max="2030-12" onClick={e=>e.currentTarget.showPicker?.()} onChange={e => e.target.value && chooseDate(`${e.target.value}-01`)} />
+          </label>
           <button type="button" aria-label="다음 달" disabled={!calendar.next} onClick={() => move(calendar.next)} className="size-11 shrink-0 rounded-lg bg-canvas disabled:opacity-30">›</button>
         </div>
-        <label className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">월 선택
-          <input type="month" aria-label="월 선택" value={`${year}-${String(month).padStart(2,'0')}`} min="2026-01" max="2030-12" onChange={e => e.target.value && chooseDate(`${e.target.value}-01`)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-line px-2 py-1 text-base" />
-        </label>
         <MonthCalendar apiMonth={calendar} year={year} monthIndex={month-1} selectedDate={selectedDate}
           shiftDates={new Set(calendar.days.filter(d => d.has_event).map(d => d.date))} onSelectDate={chooseDate} />
       </Card>
@@ -64,10 +63,10 @@ export function ApiCalendarDashboard() {
         {me.can_edit && <Button onClick={() => navigate(`${generatePath(PATHS.scheduleManage, { workspaceId })}?date=${selectedDate}`)}>근무 배치 추가</Button>}
       </Card>
     </>}
-    {me?.can_edit && <Card title="공지로 근무표 준비하기">
-      <p className="text-xs leading-5 text-muted">공지에서 근무 조건을 확인하고, 주간 배치 예시를 살펴보세요.</p>
+    {me?.can_edit && <Card title="공지로 근무표 준비하기" tone="soft">
+      <p className="text-xs leading-5 text-muted">공지 조건과 최소 인원에 맞춘 근무표를 만들고, 검토 후 달력에 반영하세요.</p>
       <Button onClick={() => navigate(generatePath(PATHS.automaticSchedule,{workspaceId}))}>자동 근무 배치</Button>
-      <Button variant="secondary" onClick={() => navigate(generatePath(PATHS.workConditions,{workspaceId}))}>저장된 근무 조건</Button>
+      <Button variant="text" onClick={() => navigate(generatePath(PATHS.workConditions,{workspaceId}))}>저장된 근무 조건 보기</Button>
     </Card>}
     <DashboardSections workspaceId={workspaceId} />
   </div>;
@@ -87,7 +86,7 @@ export function ApiDayDetail() {
     try { await calendarRequest('/edit-permission-requests', { workspaceId, method:'POST', body:{reason:'근무 배치 편집 요청'} }); setMessage('편집 권한을 요청했어요.'); }
     catch (e) { setMessage(e.message); } finally { setBusy(false); }
   }
-  return <div className="flex flex-col gap-5 p-4">
+  return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title={day?.label || '근무 상세'} description="시간대별 일정과 배치 상태를 확인하세요." />
     <ApiState {...state} />
     {day && <>

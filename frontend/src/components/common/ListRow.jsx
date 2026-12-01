@@ -10,9 +10,9 @@ export default function ListRow({ title, summary, onClick, selected, ...props })
       {...(onClick ? { type: 'button', onClick } : {})}
       {...(selected !== undefined ? { 'aria-pressed': selected } : {})}
       {...props}
-      className={`flex min-h-[74px] w-full min-w-0 items-center gap-3 rounded-xl border px-3 py-3 text-left ${
-        selected ? 'border-primary bg-primary-soft' : 'border-line bg-white'
-      } ${onClick && !selected ? 'transition hover:bg-canvas' : ''}`}
+      className={`app-list-row flex min-h-[72px] w-full min-w-0 items-center gap-3 rounded-lg border px-3 py-3 text-left ${
+        selected ? 'border-darkblue bg-primary-soft' : 'border-line bg-white'
+      } ${onClick ? 'transition active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-darkblue hover:bg-primary-soft' : ''}`}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-sm leading-[21px] font-medium text-ink-strong">{title}</span>

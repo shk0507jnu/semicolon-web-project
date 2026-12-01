@@ -23,7 +23,7 @@ export function ApiScheduleManage() {
   const initialDate = search.get('date') || actualToday();
   const eventId = search.get('event');
   const state = useCalendarApi(workspaceId, ['/me', '/members', ...(eventId ? [`/events/${eventId}`] : [])]);
-  return <div className="flex flex-col gap-5 p-4">
+  return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title={eventId ? '일정 수정' : '근무 배치 추가'} description="저장한 일정은 달력에 반영됩니다." />
     <ApiState {...state} />
     {state.data?.[0].can_edit && <Button variant="secondary" onClick={() => navigate(generatePath(PATHS.automaticSchedule,{workspaceId}))}>공지 조건으로 자동 배치 살펴보기</Button>}
@@ -82,7 +82,7 @@ function ScheduleForm({ workspaceId, initialDate, members, event }) {
 export function ApiMinStaff() {
   const { workspaceId, eyebrow } = useRouteWorkspace();
   const state = useCalendarApi(workspaceId, ['/me', '/staffing-rules']);
-  return <div className="flex flex-col gap-5 p-4">
+  return <div className="page-content">
     <PageHeading eyebrow={eyebrow} title="최소 근무 인원" description="요일과 시간대별 필요한 인원을 정해주세요." />
     <ApiState {...state} />
     {state.data && (state.data[0].can_edit
