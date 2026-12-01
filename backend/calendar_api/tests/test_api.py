@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWER = {"X-User-Id": "1"}
 EDITOR = {"X-User-Id": "2"}
 DOT_DAYS = [2, 4, 5, 9, 10, 11, 12, 14, 15, 17, 18, 22, 24, 25, 26, 28, 29, 30]
