@@ -88,7 +88,7 @@ export default function WorkspaceCreatePage() {
 
       <Card title="생성하면 관리자가 됩니다" tone="soft">
         <p className="text-sm leading-[21px] text-muted">
-          멤버를 초대하고 근무 일정과 최소 인원을 설정할 수 있어요.
+          근무 일정을 관리하고 시간대별 최소 인원을 설정할 수 있어요.
         </p>
       </Card>
     </div>

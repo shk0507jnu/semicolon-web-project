@@ -14,7 +14,7 @@ import sqlite3
 import json
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
@@ -151,8 +151,25 @@ def require_editor(user=Depends(current_member)):
     return user
 
 
-def get_today() -> date:  # 테스트에서 덮어쓸 수 있도록 의존성으로 분리
-    return date.today()
+KST = timezone(timedelta(hours=9))
+
+
+def get_today() -> date:
+    return datetime.now(KST).date()
+
+
+def shift_started(event, today: date) -> bool:
+    if event['start_date'] != today.isoformat():
+        return event['start_date'] < today.isoformat()
+    return bool(event['start_time'] and event['start_time'] <= datetime.now(KST).strftime('%H:%M'))
+
+
+def swap_status(request, event, today: date) -> str:
+    if request['status'] != 'pending':
+        return request['status']
+    if request['requester_id'] != event['user_id']:
+        return 'cancelled'
+    return 'expired' if shift_started(event, today) else 'pending'
 
 
 app.include_router(create_parser_router(get_conn, current_member, require_editor))
@@ -222,15 +239,34 @@ EVENT_SELECT = """
 """
 
 
-def serialize_event(conn: sqlite3.Connection, r: sqlite3.Row) -> dict:
+def display_title(conn, event):
+    """Older generated titles included the original assignee, even after a swap."""
+    title, category = event['title'], event['category_name']
+    if category not in ('근무', '휴가') or not title.endswith(' ' + category):
+        return title
+    if not conn.execute('SELECT 1 FROM users WHERE name=?', (title.removesuffix(' ' + category),)).fetchone():
+        return title
+    if (event['description'] or '').startswith('자동 배치 ') or conn.execute(
+        '''SELECT 1 FROM notice_parser_drafts d, json_each(d.saved_event_ids) ids
+           WHERE d.workspace_id=? AND ids.value=?''', (event['workspace_id'], event['id'])
+    ).fetchone():
+        return category
+    return title
+
+
+def serialize_event(conn: sqlite3.Connection, r: sqlite3.Row, today=None) -> dict:
     last = conn.execute(
-        "SELECT id, status, reason FROM substitute_requests WHERE event_id = ? ORDER BY id DESC LIMIT 1",
+        """SELECT s.id, s.status, s.reason, s.requester_id, u.name AS requester_name,
+                  v.name AS substitute_name FROM substitute_requests s
+           JOIN users u ON u.id=s.requester_id LEFT JOIN users v ON v.id=s.substitute_id
+           WHERE s.event_id=? ORDER BY s.id DESC LIMIT 1""",
         (r["id"],),
     ).fetchone()
     return {
         "workspace_id": r["workspace_id"],
         "id": r["id"],
         "title": r["title"],
+        "display_title": display_title(conn, r),
         "description": r["description"],
         "location": r["location"],
         "start_date": r["start_date"],
@@ -244,7 +280,7 @@ def serialize_event(conn: sqlite3.Connection, r: sqlite3.Row) -> dict:
             if r["category_id"] else None
         ),
         "user": {"id": r["user_id"], "name": r["user_name"]} if r["user_id"] else None,
-        "substitute_request": dict(last) if last else None,
+        "substitute_request": {**dict(last), 'status': swap_status(last, r, today or get_today())} if last else None,
     }
 
 
@@ -379,10 +415,11 @@ def day_view(
 
     events = []
     for r in conn.execute(sql, params).fetchall():
-        ev = serialize_event(conn, r)
+        ev = serialize_event(conn, r, today)
         pending = ev["substitute_request"] and ev["substitute_request"]["status"] == "pending"
         ev["can_request_substitute"] = bool(
-            r["user_id"] == user["id"] and r["start_date"] >= today.isoformat() and not pending
+            r["user_id"] == user["id"] and not shift_started(r, today)
+            and r["category_name"] != "휴가" and not pending
         )
         events.append(ev)
 
@@ -427,6 +464,7 @@ def read_event(event_id: int, user=Depends(current_member), conn=Depends(get_con
 
 @app.patch("/api/events/{event_id}", tags=["일정"])
 def update_event(event_id: int, body: EventPatch, user=Depends(require_editor), conn=Depends(get_conn)):
+    conn.execute("BEGIN IMMEDIATE")
     row = get_event_row(conn, event_id, user["workspace_id"])
     if not row:
         raise HTTPException(404, "일정을 찾을 수 없습니다.")
@@ -444,6 +482,9 @@ def update_event(event_id: int, body: EventPatch, user=Depends(require_editor), 
     sets = ", ".join(f"{c} = :{c}" for c in PATCH_COLS)
     try:
         conn.execute(f"UPDATE events SET {sets} WHERE id = :id", v)
+        if any(row[k] != v[k] for k in ('user_id','start_date','end_date','start_time','end_time','all_day','category_id')):
+            conn.execute("""UPDATE substitute_requests SET status='cancelled', resolved_at=datetime('now','localtime')
+                            WHERE event_id=? AND status='pending'""", (event_id,))
     except sqlite3.IntegrityError:
         raise HTTPException(400, "날짜 범위, 카테고리, 담당자 값을 확인해 주세요.")
     conn.commit()
@@ -469,12 +510,14 @@ def request_substitute(
     conn=Depends(get_conn),
     today: date = Depends(get_today),
 ):
+    conn.execute("BEGIN IMMEDIATE")
     ev = get_event_row(conn, event_id, user["workspace_id"])
     if ev["user_id"] != user["id"]:
         raise HTTPException(403, "본인에게 배정된 일정만 대타를 요청할 수 있습니다.")
-    if ev["start_date"] < today.isoformat():
-        raise HTTPException(400, "지난 일정은 대타를 요청할 수 없습니다.")
-    conn.execute("BEGIN IMMEDIATE")
+    if shift_started(ev, today) or ev['category_name'] == '휴가':
+        raise HTTPException(400, "이미 시작한 일정이나 휴가에는 대타를 요청할 수 없어요.")
+    conn.execute("""UPDATE substitute_requests SET status='cancelled', resolved_at=datetime('now','localtime')
+                    WHERE event_id=? AND status='pending' AND requester_id<>?""", (event_id, user['id']))
     if conn.execute(
         "SELECT 1 FROM substitute_requests WHERE event_id = ? AND status = 'pending'", (event_id,)
     ).fetchone():
@@ -489,27 +532,41 @@ def request_substitute(
 
 @app.get("/api/substitute-requests", tags=["대타 요청"], summary="대타 요청 목록 (동료가 수락할 대상)")
 def list_substitute_requests(
-    status: Optional[Literal["pending", "accepted", "rejected", "cancelled", "all"]] = "pending",
+    status: Optional[Literal["pending", "accepted", "rejected", "cancelled", "expired", "all"]] = "pending",
     mine: bool = Query(False, description="true면 내가 올린 요청만"),
     user=Depends(current_member),
     conn=Depends(get_conn),
+    today: date = Depends(get_today),
 ):
     sql = """
-        SELECT r.*, e.title, e.start_date, e.end_date, e.start_time, e.end_time, u.name AS requester_name
+        SELECT r.*, e.title, e.start_date, e.end_date, e.start_time, e.end_time, e.all_day,
+               e.user_id, e.workspace_id, e.description, c.name AS category_name,
+               u.name AS requester_name, v.name AS substitute_name
         FROM substitute_requests r
         JOIN events e ON e.id = r.event_id
         JOIN users u ON u.id = r.requester_id
+        LEFT JOIN users v ON v.id = r.substitute_id
+        LEFT JOIN categories c ON c.id = e.category_id
         WHERE e.workspace_id = ?
     """
     params: list = [user["workspace_id"]]
-    if status and status != 'all':
-        sql += " AND r.status = ?"
-        params.append(status)
     if mine:
         sql += " AND r.requester_id = ?"
         params.append(user["id"])
     sql += " ORDER BY e.start_date, e.start_time, r.id"
-    return {"items": [dict(r) for r in conn.execute(sql, params)]}
+    items = []
+    for row in conn.execute(sql, params):
+        effective = swap_status(row, row, today)
+        if status not in (None, 'all', effective):
+            continue
+        item = dict(row)
+        item['status'] = effective
+        item['display_title'] = display_title(conn, {**item, 'id': row['event_id']})
+        for key in ('description', 'category_name', 'user_id', 'workspace_id'):
+            item.pop(key)
+        items.append(item)
+    items.sort(key=lambda item: item['status'] != 'pending')
+    return {"items": items}
 
 
 @app.patch("/api/substitute-requests/{request_id}", tags=["대타 요청"],
@@ -544,8 +601,8 @@ def act_on_substitute_request(
             (request_id,),
         )
     else:  # accept: 근무를 수락한 사람에게 일정이 넘어감
-        if event['start_date'] < today.isoformat():
-            raise HTTPException(400, '지난 일정은 수락할 수 없습니다.')
+        if shift_started(event, today) or event['category_name'] == '휴가':
+            raise HTTPException(400, '이미 시작한 일정이나 휴가는 수락할 수 없어요.')
         if event['user_id'] != req['requester_id']:
             raise HTTPException(409, '담당자가 변경된 요청입니다.')
         if req["requester_id"] == user["id"]:
@@ -637,7 +694,8 @@ def list_workspaces(user=Depends(current_user), conn=Depends(get_conn)):
         (SELECT COUNT(*) FROM workspace_members WHERE workspace_id=w.id) AS memberCount
         FROM workspaces w JOIN workspace_members m ON m.workspace_id=w.id
         WHERE m.user_id=? ORDER BY w.rowid''', (user['id'],)).fetchall()
-    return {'items': [workspace_payload(r) for r in rows]}
+    return {'items': [workspace_payload(r) for r in rows],
+            'account': {'id': user['id'], 'name': user['name']}}
 
 
 @app.post('/api/workspaces', status_code=201)

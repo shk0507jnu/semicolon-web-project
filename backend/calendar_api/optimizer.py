@@ -320,7 +320,7 @@ def create_optimizer_router(get_conn,current_member,require_editor):
             ids=[]
             for e in result['generated']:
                 cur=conn.execute('''INSERT INTO events(workspace_id,title,description,start_date,end_date,start_time,end_time,all_day,category_id,user_id)
-                    VALUES(?,?,?,?,?,?,?,0,?,?)''',(user['workspace_id'],f"{e['employee_name']} 근무",f'자동 배치 {plan_id}',e['date'],e['date'],e['start'],e['end'],category,e['user_id']))
+                    VALUES(?,?,?,?,?,?,?,0,?,?)''',(user['workspace_id'],'근무',f'자동 배치 {plan_id}',e['date'],e['date'],e['start'],e['end'],category,e['user_id']))
                 ids.append(cur.lastrowid)
             conn.execute('UPDATE optimizer_drafts SET saved_event_ids=? WHERE id=?',(json.dumps(ids),plan_id))
         return dict(event_ids=ids,already_saved=False)

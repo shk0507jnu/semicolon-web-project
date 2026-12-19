@@ -8,7 +8,7 @@ export default function ChatRoomList({ workspaces, rooms, selectedRoomId, loadin
       <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2">
         <div>
           <h2 className="text-base font-bold text-ink-strong">채팅방</h2>
-          <p className="text-xs text-muted">내 워크스페이스 {workspaces.length}개</p>
+          {!loading && !error && <p className="text-xs text-muted">내 워크스페이스 {workspaces.length}개</p>}
         </div>
         <button type="button" className="chat-action" aria-label="채팅창 닫기" onClick={onClose}><CloseIcon size={20} /></button>
       </header>
@@ -30,12 +30,12 @@ export default function ChatRoomList({ workspaces, rooms, selectedRoomId, loadin
                   const selected = String(ws.id) === String(selectedRoomId);
                   return (
                     <li key={ws.id}>
-                      <button type="button" onClick={() => onSelect(ws.id)} aria-label={`${ws.name} 채팅방 열기`} className={`flex min-h-24 w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-primary-soft active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-darkblue ${selected ? 'bg-primary-soft' : 'bg-white'}`}>
-                        <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-2xl text-base font-bold ${selected ? 'bg-darkblue text-white' : 'bg-track text-darkblue'}`}>{ws.name.slice(0, 1)}</span>
+                      <button type="button" onClick={() => onSelect(ws.id)} aria-label={`${ws.name} 채팅방 열기`} className={`flex min-h-24 w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-selection-soft focus-visible:outline-2 focus-visible:outline-darkblue ${selected ? 'bg-selection-soft' : 'bg-white'}`}>
+                        <span aria-hidden="true" className={`flex size-11 shrink-0 items-center justify-center rounded-2xl text-base font-bold ${selected ? 'bg-selection text-white' : 'bg-track text-darkblue'}`}>{ws.name.slice(0, 1)}</span>
                         <span className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="flex items-center gap-1.5"><span className="truncate text-sm font-bold">{ws.name}</span><span className="shrink-0 text-[10px] text-muted">{ws.memberCount ?? ws.member_count ?? '-'}명</span></span>
                           <span className="truncate text-xs text-muted">{room?.draft ? <><span className="font-medium text-darkblue">작성 중 · </span>{room.draft}</> : last?.text ?? '첫 대화를 시작해 보세요'}</span>
-                          <span className="text-[10px] text-muted">{ws.role}{selected ? ' · 최근 대화' : ''}</span>
+                          <span className="text-[10px] text-muted">{ws.role}{selected ? ' · 선택한 채팅방' : ''}</span>
                         </span>
                         {room?.unread > 0 ? <span aria-label={`안 읽은 메시지 ${room.unread}개`} className="flex min-w-5 items-center justify-center rounded-full bg-darkblue px-1.5 py-0.5 text-[10px] font-bold text-white">{room.unread > 99 ? '99+' : room.unread}</span> : <ChevronRightIcon size={16} className="text-muted" />}
                       </button>

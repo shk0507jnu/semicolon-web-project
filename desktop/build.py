@@ -17,16 +17,19 @@ def run(command, **kwargs):
     subprocess.run(command, check=True, **kwargs)
 
 
-def build(one_dir=False):
+def build(one_dir=False, font_dir=None):
     STAGING.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, 'VITE_DATA_SOURCE': 'api', 'VITE_DESKTOP_PREVIEW': 'true'}
-    run(['node', 'node_modules/vite/bin/vite.js', 'build', '--outDir', str(STAGING / 'web'), '--emptyOutDir'],
+    run(['node', 'node_modules/vite/bin/vite.js', 'build', '--configLoader', 'native',
+         '--outDir', str(STAGING / 'web'), '--emptyOutDir'],
         cwd=ROOT / 'frontend', env=env)
     # Keep the original UI font available without an Internet connection.
     assets = STAGING / 'web' / 'assets'
-    font = assets / 'NotoSansKR.ttf'
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf', font)
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt', assets / 'NotoSansKR-OFL.txt')
+    for local, remote in [('NotoSansKR.ttf', 'NotoSansKR%5Bwght%5D.ttf'), ('NotoSansKR-OFL.txt', 'OFL.txt')]:
+        if font_dir:
+            shutil.copyfile(font_dir / local, assets / local)
+        else:
+            urllib.request.urlretrieve(f'https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/{remote}', assets / local)
     index = STAGING / 'web' / 'index.html'
     html = re.sub(r'<link\s[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>', '', index.read_text(encoding='utf-8'))
     html = html.replace('</head>', '<style>@font-face{font-family:"Noto Sans KR";font-style:normal;font-weight:100 900;font-display:swap;src:url("/assets/NotoSansKR.ttf") format("truetype")}</style></head>')
@@ -43,6 +46,7 @@ def build(one_dir=False):
          '--add-data', f'{STAGING / "web"};web', '--add-data', f'{STAGING / "seed.db"};.',
          '--hidden-import', 'uvicorn.logging', '--hidden-import', 'uvicorn.loops.asyncio',
          '--hidden-import', 'uvicorn.protocols.http.h11_impl', '--hidden-import', 'uvicorn.lifespan.on',
+         '--collect-binaries', 'ortools',
          '--copy-metadata', 'fastapi', '--copy-metadata', 'starlette',
          str(ROOT / 'desktop' / 'launcher.py')], cwd=ROOT)
 
@@ -50,4 +54,6 @@ def build(one_dir=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--onedir', action='store_true')
-    build(parser.parse_args().onedir)
+    parser.add_argument('--font-dir', type=Path, help='Folder with NotoSansKR.ttf and NotoSansKR-OFL.txt for offline builds')
+    args = parser.parse_args()
+    build(args.onedir, args.font_dir)

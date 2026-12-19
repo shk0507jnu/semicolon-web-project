@@ -1,4 +1,4 @@
-// 요일 여러 개 선택 (피그마: 08 '요일 선택' 1:63 — 선택된 요일은 하늘색 배경)
+// 요일 여러 개 선택
 export const WEEKDAY_ORDER = ['월', '화', '수', '목', '금', '토', '일'];
 
 export default function WeekdayPicker({ value, onChange }) {
@@ -17,8 +17,8 @@ export default function WeekdayPicker({ value, onChange }) {
             type="button"
             aria-pressed={selected}
             onClick={() => toggle(day)}
-            className={`flex h-11 w-full min-w-0 items-center justify-center rounded-lg text-sm leading-[21px] font-medium text-ink-strong transition ${
-              selected ? 'bg-darkblue text-white' : 'bg-transparent text-muted hover:bg-line'
+            className={`flex h-11 w-full min-w-0 items-center justify-center rounded-lg text-sm leading-[21px] font-semibold transition-colors ${
+              selected ? 'bg-selection-soft text-selection ring-1 ring-inset ring-selection-edge' : 'bg-transparent text-muted hover:bg-line'
             }`}
           >
             {day}

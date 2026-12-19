@@ -24,7 +24,7 @@ export default function PayrollHistoryPage() {
   const { items, paidCount, paidTotal } = payrollYearSummary(source.months, year);
 
   return <div className="page-content">
-    <PageHeading title="월별 급여 내역" description={`${workspace?.name || '워크스페이스'} · ${user.name}`} />
+    <PageHeading title="월별 급여 내역" description={source.available ? `${workspace?.name || '워크스페이스'} · ${user.name}` : undefined} />
     <PayrollTabs workspaceId={workspaceId} active="history" year={year} />
     {/* 피그마 18 '기록 없음'(1:129)에는 연도 선택이 없어서, 어느 해에도 내역이 없으면 숨겨 */}
     {source.months.length > 0 && <div className="flex items-center justify-between gap-3">

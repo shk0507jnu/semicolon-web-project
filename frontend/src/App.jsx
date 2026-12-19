@@ -5,7 +5,7 @@ import MobileLayout from './components/layout/MobileLayout';
 import { ChatProvider } from './contexts/ChatContext';
 import { NoticeProvider } from './contexts/NoticeContext';
 import { SwapProvider } from './contexts/SwapContext';
-import { UserProvider } from './contexts/UserContext';
+import { UserProvider, useUser } from './contexts/UserContext';
 import { WorkspaceProvider } from './contexts/WorkspaceContext';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
@@ -34,16 +34,20 @@ import { PATHS, PENDING_SCREENS } from './routes/paths';
 // 앱 전체에서 공유하는 상태 (사용자, 워크스페이스, 대타 요청, 공지, 19 플로팅 채팅)
 // Swap·Notice 는 작성자 이름 때문에 User 를 쓰니까 User 가 가장 바깥에 있어야 해
 function AppProviders({ children }) {
+  return <UserProvider><AccountScope>{children}</AccountScope></UserProvider>;
+}
+
+// Clear chat messages, drafts and preview requests when another account signs in.
+function AccountScope({ children }) {
+  const { user } = useUser();
   return (
-    <UserProvider>
-      <WorkspaceProvider>
+      <WorkspaceProvider key={user.id ?? 'guest'}>
         <SwapProvider>
           <NoticeProvider>
             <ChatProvider>{children}</ChatProvider>
           </NoticeProvider>
         </SwapProvider>
       </WorkspaceProvider>
-    </UserProvider>
   );
 }
 

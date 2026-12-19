@@ -137,6 +137,61 @@ def test_substitute_cancel(client):
     assert r.json()["status"] == "cancelled"
 
 
+def test_swap_expiration_and_reassignment(client):
+    import main
+    event = client.post('/api/events', headers=EDITOR, json={
+        'title': '마감 근무', 'start_date': '2026-11-05', 'start_time': '14:00', 'end_time': '22:00', 'user_id': 1
+    }).json()
+    url = f"/api/events/{event['id']}"
+    request = client.post(url + '/substitute-requests', headers=VIEWER, json={}).json()
+    main.app.dependency_overrides[main.get_today] = lambda: date(2026, 11, 6)
+    assert client.get('/api/substitute-requests', headers=EDITOR).json()['items'] == []
+    past = client.get('/api/substitute-requests?status=all', headers=EDITOR).json()['items'][0]
+    assert past['status'] == 'expired'
+    day = client.get('/api/calendar/days/2026-11-05', headers=VIEWER).json()
+    assert day['events'][0]['substitute_request']['status'] == 'expired'
+    assert client.patch(f"/api/substitute-requests/{request['id']}", headers=EDITOR, json={'action':'accept'}).status_code == 400
+    main.app.dependency_overrides[main.get_today] = lambda: date(2026, 11, 3)
+    changed = client.patch(url, headers=EDITOR, json={'user_id':2}).json()
+    assert changed['substitute_request']['status'] == 'cancelled'
+    assert client.post(url + '/substitute-requests', headers=EDITOR, json={}).status_code == 201
+
+
+def test_legacy_title_and_swap_names(client):
+    import main
+    conn = main.connect()
+    cid = conn.execute("SELECT id FROM categories WHERE name='근무'").fetchone()[0]
+    conn.close()
+    event = dict(title='홍길동 근무', category_id=cid, start_date='2026-12-10',
+                 start_time='10:00', end_time='19:00', user_id=1)
+    manual = client.post('/api/events', headers=EDITOR, json=event).json()
+    assert manual['display_title'] == '홍길동 근무'
+    generated = client.post('/api/events', headers=EDITOR, json={**event, 'description':'자동 배치 ' + 'a'*32}).json()
+    url = f"/api/events/{generated['id']}"
+    request = client.post(url + '/substitute-requests', headers=VIEWER, json={}).json()
+    assert client.patch(f"/api/substitute-requests/{request['id']}", headers=EDITOR, json={'action':'accept'}).status_code == 200
+    updated = client.get(url, headers=VIEWER).json()
+    assert updated['display_title'] == '근무' and updated['user']['id'] == 2
+    item = client.get('/api/substitute-requests?status=accepted', headers=VIEWER).json()['items'][0]
+    assert (item['requester_name'], item['substitute_name']) == ('홍길동', '관리자')
+    assert item['display_title'] == '근무' and 'description' not in item
+
+
+def test_leave_cannot_be_offered_as_a_shift(client):
+    import main
+    conn = main.connect()
+    conn.execute("INSERT OR IGNORE INTO categories(name) VALUES ('휴가')")
+    cid = conn.execute("SELECT id FROM categories WHERE name='휴가'").fetchone()[0]
+    conn.commit()
+    conn.close()
+    leave = client.post('/api/events', headers=EDITOR, json={
+        'title':'휴가', 'category_id':cid, 'all_day':True, 'start_date':'2026-12-11', 'user_id':1
+    }).json()
+    day = client.get('/api/calendar/days/2026-12-11', headers=VIEWER).json()
+    assert not day['events'][0]['can_request_substitute']
+    assert client.post(f"/api/events/{leave['id']}/substitute-requests", headers=VIEWER, json={}).status_code == 400
+
+
 def test_edit_permission_flow(client):
     assert client.get("/api/me", headers=VIEWER).json()["can_edit"] is False
 

@@ -2,8 +2,8 @@ import { WEEKDAY_LABELS, getMonthWeeks, parseISODate } from '../../utils/date';
 import { calendarWeeks } from '../../utils/calendarModel.mjs';
 
 // 한 달 달력 (피그마: Calendar / Day 1:71, Weekdays 1:63)
-// - shiftDates: 근무가 있는 날짜 Set → 날짜 아래 파란 점
-// - selectedDate: 선택된 날짜 → 연하늘 배경 + 하늘색 테두리
+// - shiftDates: 근무가 있는 날짜 Set → 날짜 아래 점
+// - selectedDate: 선택된 날짜 → 배경과 테두리로 강조
 export default function MonthCalendar({ year, monthIndex, selectedDate, shiftDates, onSelectDate, apiMonth }) {
   const weeks = apiMonth
     ? calendarWeeks(apiMonth.days, apiMonth.first_weekday).map(week => week.map(day => day?.date ?? null))
@@ -48,9 +48,9 @@ function DayCell({ iso, selected, hasShift, onClick }) {
       onClick={onClick}
       aria-pressed={selected}
       aria-label={`${day}일${hasShift ? ', 일정 있음' : ''}`}
-      className="calendar-day flex h-11 w-full min-w-0 flex-col items-center justify-center gap-[3px] transition hover:bg-primary-soft"
+      className="calendar-day flex h-11 w-full min-w-0 flex-col items-center justify-center gap-[3px] transition"
     >
-      <span className="text-xs leading-[18px]">{day}</span>
+      <span className="text-[13px] leading-[18px]">{day}</span>
       {hasShift && <span className="calendar-dot" aria-hidden="true" />}
     </button>
   );

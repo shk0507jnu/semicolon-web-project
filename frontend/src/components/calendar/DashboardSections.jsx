@@ -18,21 +18,19 @@ export default function DashboardSections({ workspaceId }) {
 
   return <>
     <Card title="이번 달 예상 급여">
-      <p className={current || payroll.available ? 'text-[28px] leading-[42px] font-bold text-darkblue' : 'dashboard-secondary-value'}>
-        {current ? formatWon(current.totalPay) : payroll.available ? '0원' : '집계 준비 중'}
-      </p>
+      {current && <p className="text-[28px] leading-[42px] font-bold text-ink">{formatWon(current.totalPay)}</p>}
       <p className="text-sm leading-[21px] text-muted">
         {current ? `완료 ${current.completedHours}시간 · 예정 ${current.plannedHours}시간 · 시급 ${formatWon(current.hourlyWage)}`
-          : payroll.available ? '이번 달 등록된 급여 내역이 없어요.' : '급여 정보가 연결되면 예상 금액을 확인할 수 있어요.'}
+          : payroll.available ? '이번 달 등록된 급여 내역이 없어요.' : '급여 집계를 준비하고 있어요.'}
       </p>
-      <Button variant="soft" onClick={() => go(PATHS.payroll)}>이번 달 급여 자세히 보기</Button>
-      <button type="button" className="min-h-11 text-sm font-medium text-darkblue underline underline-offset-4" onClick={() => go(PATHS.payrollHistory)}>월별 급여 내역 보기</button>
+      <Button variant="secondary" onClick={() => go(PATHS.payroll)}>이번 달 급여 보기</Button>
+      <Button variant="secondary" onClick={() => go(PATHS.payrollHistory)}>월별 급여 내역 보기</Button>
     </Card>
     <Card title="최근 공지">
       {recent.length ? recent.map(notice => <ListRow key={notice.id} title={notice.title} summary={notice.preview}
         onClick={() => navigate(generatePath(PATHS.noticeDetail, { workspaceId, noticeId: notice.id }))} />)
         : <p className="text-sm leading-[21px] text-muted">{noticesAvailable ? '아직 등록된 공지가 없어요.' : '공지 기능을 준비하고 있어요.'}</p>}
-      <Button variant="soft" onClick={() => go(PATHS.notices)}>공지 전체 보기</Button>
+      <Button variant="secondary" onClick={() => go(PATHS.notices)}>공지 전체 보기</Button>
     </Card>
   </>;
 }

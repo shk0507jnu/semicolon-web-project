@@ -12,17 +12,18 @@ import { useUser } from '../../contexts/UserContext';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { PASSWORD_MIN_LENGTH } from '../../db/localDb.mjs';
 import { PATHS } from '../../routes/paths';
+import { avatarInitial } from '../../utils/display.mjs';
 
 // 17 내 정보 (피그마: 17 내 정보, 1:52) — 하단 메뉴 'MY'
 // 오프라인 로컬 DB 연결:
 //  - 기본 정보(이름·연락처) 저장 → users 표. 새로고침·재로그인해도 유지
-//  - 비밀번호 변경 → auth_accounts (현재 비밀번호 확인, 다른 기기 로그아웃)
+//  - 비밀번호 변경 → auth_accounts (현재 비밀번호 확인, 이 브라우저의 다른 세션 종료)
 //  - 알림 설정 3개 → user_notification_settings (누르면 바로 저장)
 // 비밀번호 변경·알림 설정은 디자인이 없어서, 목록 줄을 누르면 아래로 펼쳐지는 임시 모양이야. (형한테 확인 필요)
 export default function MyPage() {
   const navigate = useNavigate();
   const { user, updateUser, logOut } = useUser();
-  const { workspaces } = useWorkspace();
+  const { workspaces, calendarAccount, loading, error } = useWorkspace();
   const [form, setForm] = useState({ name: user.name, phone: user.phone });
   const [saved, setSaved] = useState(false);
   const [profileError, setProfileError] = useState('');
@@ -42,7 +43,7 @@ export default function MyPage() {
       setProfileError(result.message);
       return;
     }
-    // 저장 완료 표시는 디자인이 없어서 버튼 글자로 잠깐 보여줘
+    setForm({ name: result.user.name, phone: result.user.phone });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -59,7 +60,16 @@ export default function MyPage() {
       <PageHeading eyebrow="MY PROFILE" title="내 정보" description="계정 정보와 알림을 관리하세요." />
 
       <Card tone="soft">
-        <div className="profile-summary"><span className="member-avatar" aria-hidden="true">{user.name.slice(-2,-1) || user.name.slice(0,1)}</span><div className="min-w-0"><h2>{user.name}</h2><p className="mt-1 text-xs leading-5 text-muted">{user.email}<br />참여 중인 워크스페이스 {workspaces.length}개</p></div></div>
+        <div className="profile-summary">
+          <span className="member-avatar" aria-hidden="true">{avatarInitial(user.name)}</span>
+          <div className="min-w-0">
+            <h2>{user.name}</h2>
+            <p className="mt-1 text-xs leading-5 text-muted">{user.email}</p>
+          </div>
+        </div>
+        {!loading && !error && <p className="border-t border-line pt-3 text-xs leading-5 text-muted">
+          {calendarAccount ? `달력 데모 계정 · ${calendarAccount.name}` : '참여 중'} · 워크스페이스 {workspaces.length}개
+        </p>}
       </Card>
 
       <Card title="기본 정보">
@@ -97,7 +107,6 @@ export default function MyPage() {
       <Card title="계정 설정">
         <ListRow
           title="비밀번호 변경"
-          summary="계정의 비밀번호를 변경합니다."
           onClick={() => toggle('password')}
           aria-expanded={openSection === 'password'}
         />
@@ -143,7 +152,7 @@ function PasswordChangeForm({ onDone }) {
       return;
     }
     setForm({ current: '', next: '', confirm: '' });
-    setMessage({ tone: 'info', text: '비밀번호를 바꿨어요. 다른 기기에서는 로그아웃돼요.' });
+    setMessage({ tone: 'info', text: '비밀번호를 변경했어요. 이 브라우저의 다른 로그인 세션은 종료됐어요.' });
     setTimeout(onDone, 1500);
   };
 

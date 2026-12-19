@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { workspaceNavigation } from '../../utils/workspaceNavigation.mjs';
@@ -9,7 +8,6 @@ const icons = { calendar: CalendarIcon, swaps: SwapIcon, payroll: WalletIcon, no
 export default function BottomNav() {
   const { pathname } = useLocation();
   const { workspaces } = useWorkspace();
-  const [tap, setTap] = useState({ key: '', sequence: 0 });
   const { workspace, items } = workspaceNavigation(pathname, workspaces);
   if (!workspace) return null;
 
@@ -23,10 +21,8 @@ export default function BottomNav() {
             to={to}
             aria-current={active ? 'page' : undefined}
             className="bottom-nav-item"
-            onClick={() => setTap(prev => ({ key, sequence: prev.sequence + 1 }))}
           >
             <span className="bottom-nav-indicator">
-              {tap.key === key && <span key={tap.sequence} className="nav-tap-feedback" aria-hidden="true" />}
               <Icon size={24} />
             </span>
             <span className="bottom-nav-label">{label}</span>
