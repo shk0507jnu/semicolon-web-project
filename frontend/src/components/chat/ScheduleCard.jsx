@@ -1,3 +1,4 @@
+import Button from '../common/Button';
 import { useState } from 'react';
 import { calendarApiEnabled } from '../../api/calendar';
 import { useChat } from '../../contexts/ChatContext';
@@ -21,9 +22,6 @@ const shiftLabel = start => {
   return '야간 근무';
 };
 
-const BUTTON = 'flex h-11 items-center justify-center rounded-xl px-4 text-sm leading-[21px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkblue';
-const SECONDARY = `${BUTTON} border border-line bg-white text-darkblue hover:bg-primary-soft`;
-const PRIMARY = `${BUTTON} bg-darkblue text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100`;
 
 export default function ScheduleCard({ schedule, workspaceId, workspaceName, memberNames, onChange, onOpenCalendar }) {
   const { addShift } = useChat();
@@ -61,12 +59,12 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
           options={[...new Set([form.memberName, ...memberNames])].map(name => ({ value: name, label: name }))}
         />
         <div className="flex gap-2">
-          <button type="button" className={`${SECONDARY} w-[84px] shrink-0`} onClick={() => onChange({ status: schedule.previous === 'unparsed' ? 'unparsed' : 'review' })}>
+          <Button variant="secondary" className="basis-[84px] shrink-0" onClick={() => onChange({ status: schedule.previous === 'unparsed' ? 'unparsed' : 'review' })}>
             취소
-          </button>
-          <button type="button" className={`${PRIMARY} flex-1`} onClick={() => onChange({ ...form, status: 'review', reason: undefined })}>
+          </Button>
+          <Button className="flex-1" onClick={() => onChange({ ...form, status: 'review', reason: undefined })}>
             저장
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -82,9 +80,9 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
         <p className="text-xs leading-[18px] text-muted">
           날짜와 시간을 함께 적어 주세요.<br />예) 11월 9일(월) 김민수 14:00–22:00
         </p>
-        <button type="button" className={`${SECONDARY} w-full`} onClick={startEdit}>
+        <Button variant="secondary" onClick={startEdit}>
           직접 입력해서 추가하기
-        </button>
+        </Button>
       </div>
     );
   }
@@ -102,18 +100,18 @@ export default function ScheduleCard({ schedule, workspaceId, workspaceName, mem
         {schedule.memberName} · {workspaceName}
       </p>
       {added ? (
-        <button type="button" className={`${SECONDARY} w-full`} onClick={() => onOpenCalendar(schedule.date)}>
+        <Button variant="secondary" onClick={() => onOpenCalendar(schedule.date)}>
           달력에서 보기
-        </button>
+        </Button>
       ) : (
         <>
           <div className="flex gap-2">
-            <button type="button" className={`${SECONDARY} w-[84px] shrink-0`} onClick={startEdit}>
+            <Button variant="secondary" className="basis-[84px] shrink-0" onClick={startEdit}>
               수정
-            </button>
-            <button type="button" className={`${PRIMARY} flex-1`} onClick={add} disabled={calendarApiEnabled}>
+            </Button>
+            <Button className="flex-1" onClick={add} disabled={calendarApiEnabled}>
               일정에 추가
-            </button>
+            </Button>
           </div>
           {calendarApiEnabled && (
             <p className="text-xs leading-[18px] text-muted">달력 DB 저장은 채팅 API 연결 후 가능해요.</p>

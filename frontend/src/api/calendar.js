@@ -9,10 +9,17 @@ export const calendarApiEnabled = desktopPreviewEnabled
   ? desktopDataSource() !== 'mock'
   : import.meta.env.VITE_DATA_SOURCE === 'api';
 
-export function demoUserId() {
-  try { return localStorage.getItem('shiftlink.demoUserId') || import.meta.env.VITE_CALENDAR_DEMO_USER_ID || '2'; }
-  catch { return import.meta.env.VITE_CALENDAR_DEMO_USER_ID || '2'; }
+// The switcher reloads the page. A change in another tab must not silently
+// change the identity used to submit a form already open in this one.
+function readDemoUserId() {
+  const fallback = import.meta.env.VITE_CALENDAR_DEMO_USER_ID || '2';
+  try {
+    const stored = localStorage.getItem('shiftlink.demoUserId');
+    return /^[1-9]\d*$/.test(stored) ? stored : fallback;
+  } catch { return fallback; }
 }
+const activeDemoId = readDemoUserId();
+export const demoUserId = () => activeDemoId;
 
 export async function calendarRequest(path, { workspaceId, signal, method = 'GET', body } = {}) {
   const headers = { 'X-User-Id': demoUserId() };

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
+import EmptyStateCard from '../../components/common/EmptyStateCard';
+import { BellIcon } from '../../components/common/Icons';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 import Checkbox from '../../components/common/Checkbox';
@@ -29,9 +31,13 @@ export default function NoticeCreatePage() {
     navigate(generatePath(PATHS.notices, { workspaceId }));
   };
 
-  if (!available) return <div className="page-content">
-    <PageHeading eyebrow={eyebrow} title="새 공지 작성" description="공지 저장 기능을 준비하고 있어요." />
-    <Button variant="soft" onClick={() => navigate(generatePath(PATHS.notices, { workspaceId }))}>공지 목록으로</Button>
+  if (!available || workspace?.role !== '관리자') return <div className="page-content">
+    <PageHeading title="새 공지 작성" />
+    <EmptyStateCard icon={BellIcon}
+      title={available ? '관리자만 공지를 작성할 수 있어요' : '공지 기능을 준비하고 있어요'}
+      description={available ? '공지를 올리려면 관리자에게 요청하세요.' : '연결 후 팀의 공지를 작성할 수 있어요.'}>
+      <Button variant="secondary" onClick={() => navigate(generatePath(PATHS.notices, { workspaceId }))}>공지 목록으로 돌아가기</Button>
+    </EmptyStateCard>
   </div>;
 
   return (

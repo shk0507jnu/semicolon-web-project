@@ -140,6 +140,12 @@ def self_test(server, report_path):
                 connection.close()
 
         assert json.loads(get('/api/health'))['status'] == 'ok'
+        assert json.loads(get('/api/optimizer/config'))['available']
+        # Check the solver and its native runtime even on machines without Python.
+        from ortools.sat.python import cp_model
+        model = cp_model.CpModel()
+        model.add(model.new_bool_var('shift') == 1)
+        assert cp_model.CpSolver().solve(model) == cp_model.OPTIMAL
         month = json.loads(get('/api/calendar?year=2026&month=9'))
         assert any(day['has_event'] for day in month['days'])
         import re

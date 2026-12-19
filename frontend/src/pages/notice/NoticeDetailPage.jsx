@@ -1,4 +1,6 @@
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
+import EmptyStateCard from '../../components/common/EmptyStateCard';
+import { BellIcon } from '../../components/common/Icons';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 import PageHeading from '../../components/common/PageHeading';
@@ -12,20 +14,19 @@ export default function NoticeDetailPage() {
   const navigate = useNavigate();
   const { noticeId } = useParams();
   const { workspaceId, workspace, eyebrow } = useRouteWorkspace();
-  const { notices, markRead } = useNotices();
+  const { notices, markRead, available } = useNotices();
   const notice = notices.find((n) => n.id === noticeId);
   const goToList = () => navigate(generatePath(PATHS.notices, { workspaceId }));
 
   if (!notice) {
-    // 디자인 없음 → 임시 화면
-    return (
-      <div className="page-content">
-        <PageHeading eyebrow={eyebrow} title="공지 상세" description="삭제되었거나 없는 공지예요." />
-        <Button variant="soft" onClick={goToList}>
-          목록으로
-        </Button>
-      </div>
-    );
+    return <div className="page-content">
+      <PageHeading title="공지 상세" />
+      <EmptyStateCard icon={BellIcon}
+        title={available ? '공지를 찾을 수 없어요' : '공지 기능을 준비하고 있어요'}
+        description={available ? '삭제된 공지이거나 주소가 잘못됐어요.' : '연결 후 팀의 공지를 볼 수 있어요.'}>
+        <Button variant="secondary" onClick={goToList}>공지 목록으로 돌아가기</Button>
+      </EmptyStateCard>
+    </div>;
   }
 
   return (

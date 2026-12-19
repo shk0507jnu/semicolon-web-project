@@ -4,7 +4,7 @@ import { calendarRequest } from '../../api/calendar';
 import ApiState from '../../components/calendar/ApiState';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
-import EmptyState from '../../components/common/EmptyState';
+import EmptyStateCard from '../../components/common/EmptyStateCard';
 import { SwapIcon } from '../../components/common/Icons';
 import DateField from '../../components/common/DateField';
 import PageHeading from '../../components/common/PageHeading';
@@ -14,6 +14,8 @@ import { useCalendarApi } from '../../hooks/useCalendarApi';
 import { useRouteWorkspace } from '../../hooks/useRouteWorkspace';
 import { PATHS } from '../../routes/paths';
 import { actualToday, eventTimeLabel } from '../../utils/calendarModel.mjs';
+import { SWAP_STATUS } from '../../utils/display.mjs';
+import SwapConfirmation from './SwapConfirmation';
 
 export function ApiSwapCreate() {
   const { workspaceId, eyebrow } = useRouteWorkspace();
@@ -26,7 +28,7 @@ export function ApiSwapCreate() {
   const [busy, setBusy] = useState(false);
   const state = useCalendarApi(workspaceId, [`/calendar/days/${date}?mine=true`]);
   const options = (state.data?.[0].events || []).filter(e => e.can_request_substitute);
-  const selected = options.find(e=>String(e.id)===eventId) || options[0];
+  const selected = eventId ? options.find(e=>String(e.id)===eventId) : options[0];
   async function save(e) {
     e.preventDefault(); if (!selected) return; setError(''); setBusy(true);
     try {
@@ -39,7 +41,10 @@ export function ApiSwapCreate() {
     <Card title="요청할 일정">
       <DateField label="날짜" value={date} onChange={next=>{setDate(next);setEventId('');}} />
       <ApiState {...state} />
-      {options.length ? <SelectField label="내 일정" value={String(selected.id)} onChange={e=>setEventId(e.target.value)} options={options.map(e=>({value:String(e.id),label:`${e.title} · ${eventTimeLabel(e)}`}))} />
+      {options.length ? <SelectField label="내 일정" value={selected ? String(selected.id) : ''} onChange={e=>setEventId(e.target.value)} options={[
+        ...(!selected ? [{value:'',label:'요청할 일정을 다시 선택하세요'}] : []),
+        ...options.map(e=>({value:String(e.id),label:`${e.display_title || e.title} · ${eventTimeLabel(e)}`}))
+      ]} />
         : state.data && <p className="text-sm text-muted">이 날짜에 대타를 요청할 수 있는 일정이 없어요.</p>}
       <TextAreaField label="요청 사유" labelSize="sm" value={reason} onChange={e=>setReason(e.target.value)} maxLength={200} />
     </Card>
@@ -48,35 +53,50 @@ export function ApiSwapCreate() {
   </form>;
 }
 
-const STATUS = {pending:'모집 중',accepted:'수락 완료',rejected:'거절됨',cancelled:'취소됨'};
 export function ApiSwapList() {
   const { workspaceId, eyebrow } = useRouteWorkspace();
   const navigate = useNavigate();
   const [mine, setMine] = useState(false);
+  const [pendingId, setPendingId] = useState(null);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
   const state = useCalendarApi(workspaceId, [`/substitute-requests?status=all&mine=${mine}`, '/me']);
   const [requests, me] = state.data || [];
+  const pending = requests?.items.find(r => r.id === pendingId && r.status === 'pending' && r.requester_id !== me.id);
   async function act(id, action) {
+    if (busy !== null) return;
     setError(''); setBusy(id);
     try {await calendarRequest(`/substitute-requests/${id}`, {workspaceId,method:'PATCH',body:{action}});state.reload();}
-    catch(e) {setError(e.message);} finally {setBusy(null);}
+    catch(e) {setError(e.message);state.reload();} finally {setBusy(null);setPendingId(null);}
   }
-  return <div className="page-content">
-    <PageHeading eyebrow={eyebrow} title="대타 요청" description="수락하면 해당 일정의 담당자가 변경됩니다." />
-    <div className="segmented-control" aria-label="대타 요청 범위"><Button variant={mine?'soft':'primary'} aria-pressed={!mine} onClick={()=>setMine(false)}>전체 요청</Button><Button variant={mine?'primary':'soft'} aria-pressed={mine} onClick={()=>setMine(true)}>내 요청</Button></div>
-    <ApiState {...state} />
+  return <div className="page-content swap-page">
+    <PageHeading eyebrow={eyebrow} title="대타 요청" />
+    <div className="segmented-control" role="group" aria-label="대타 요청 범위">
+      <button type="button" aria-pressed={!mine} onClick={()=>setMine(false)}>전체 요청</button>
+      <button type="button" aria-pressed={mine} onClick={()=>setMine(true)}>내 요청</button>
+    </div>
+    <ApiState {...state} label="대타 요청" />
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     {requests?.items.map(r=><Card key={r.id}>
-      <div className="flex items-center justify-between gap-2"><span className="status-badge" data-status={r.status}>{STATUS[r.status]}</span><span className="text-xs text-muted">{r.requester_name}</span></div>
-      <h2>{r.title}</h2>
-      <p className="text-sm text-ink">{r.start_date.replaceAll('-','. ')} · {r.start_time || '종일'}{r.end_time ? `–${r.end_time}` : ''}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="status-badge" data-status={r.status}>{SWAP_STATUS[r.status] ?? '상태 확인 필요'}</span>
+        <span className="text-xs text-muted">요청자 {r.requester_name}{r.requester_id === me.id ? ' (나)' : ''}</span>
+      </div>
+      <h2>{r.display_title || r.title}</h2>
+      <p className="text-sm text-ink">{r.start_date === r.end_date ? `${r.start_date.replaceAll('-','. ')} · ${eventTimeLabel(r)}` : eventTimeLabel(r)}</p>
+      {r.status==='accepted' && <p className="text-sm font-medium text-success">대타 근무자 · {r.substitute_name || '확인 필요'}{r.substitute_id === me.id ? ' (나)' : ''}</p>}
       {r.reason && <p className="text-xs leading-5 text-muted">{r.reason}</p>}
       {r.status==='pending' && (r.requester_id===me.id
         ? <Button variant="soft" disabled={busy!==null} onClick={()=>act(r.id,'cancel')}>요청 취소</Button>
-        : <Button disabled={busy!==null || r.start_date<actualToday()} onClick={()=>act(r.id,'accept')}>대타 수락</Button>)}
+        : <Button disabled={busy!==null} onClick={()=>setPendingId(r.id)}>대타 수락</Button>)}
     </Card>)}
-    {requests?.items.length===0 && <Card><EmptyState icon={SwapIcon} title={mine ? '내 요청이 없어요' : '모집 중인 요청이 없어요'} description="대신 근무할 동료가 필요하면 대타를 요청하세요." /></Card>}
-    <Button onClick={()=>navigate(generatePath(PATHS.swapNew,{workspaceId}))}>+ 대타 요청 작성</Button>
+    {pending && <SwapConfirmation shift={pending} name={me.name} busy={busy!==null}
+      onDismiss={()=>setPendingId(null)} onConfirm={()=>act(pending.id,'accept')} />}
+    {requests && (requests.items.length === 0
+      ? <EmptyStateCard icon={SwapIcon} title={mine ? '내 요청이 없어요' : '등록된 대타 요청이 없어요'}
+          description="대신 근무할 동료가 필요하면 대타를 요청하세요.">
+          <Button onClick={() => navigate(generatePath(PATHS.swapNew, {workspaceId}))}>+ 대타 요청 작성</Button>
+        </EmptyStateCard>
+      : <Button onClick={() => navigate(generatePath(PATHS.swapNew, {workspaceId}))}>+ 대타 요청 작성</Button>)}
   </div>;
 }

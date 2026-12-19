@@ -408,7 +408,7 @@ def create_parser_router(get_conn, current_member, require_editor):
                 category_id = conn.execute('SELECT id FROM categories WHERE name=?', (category,)).fetchone()['id']
                 cursor = conn.execute('''INSERT INTO events (workspace_id,title,description,start_date,end_date,
                     start_time,end_time,all_day,category_id,user_id) VALUES (?,?,?,?,?,?,?,?,?,?)''',
-                    (user['workspace_id'], f"{item['employee_name']} {category}", row['input_text'],
+                    (user['workspace_id'], category, row['input_text'],
                      item['start_date'], item['end_date'], item['start_time'], item['end_time'],
                      int(item['all_day']), category_id, item['user_id']))
                 ids.append(cursor.lastrowid)

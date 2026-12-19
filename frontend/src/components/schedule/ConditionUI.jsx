@@ -12,16 +12,16 @@ export function Notice({ title, children, tone='soft' }) {
     {children && <div className="mt-1 text-muted">{children}</div>}
   </section>;
 }
-export function Workflow({ children, action, hint, stepKey, className = '' }) {
+export function Workflow({ children, action, stepKey, className = '' }) {
   useEffect(() => { document.querySelector('.page-scroll')?.scrollTo({top:0}); }, [stepKey]);
   return <div className={`page-content workflow-page ${className}`}>
     {children}
-    <div className="workflow-actions"><p className="text-xs leading-[18px] text-muted">{hint}</p>{action}</div>
+    <div className="workflow-actions">{action}</div>
   </div>;
 }
 export function Steps({ active }) {
   return <ol aria-label="자동 배치 진행" className="grid grid-cols-3 gap-1 text-xs">
-    {['조건 검토','배치안','확정'].map((label,i)=><li key={label} aria-current={active===i?'step':undefined} className={`flex gap-2 rounded-lg p-2 ${active===i?'bg-primary-soft text-darkblue':'text-muted'}`}><b>{i+1}</b>{label}</li>)}
+    {['조건 검토','배치안','확정'].map((label,i)=><li key={label} aria-current={active===i?'step':undefined} className={`flex gap-2 rounded-lg p-2 ${active===i?'bg-selection-soft text-selection':'text-muted'}`}><b>{i+1}</b>{label}</li>)}
   </ol>;
 }
 export function ConditionRow({ item, onClick }) {

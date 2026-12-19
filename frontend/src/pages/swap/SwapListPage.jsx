@@ -13,6 +13,7 @@ import { useUser } from '../../contexts/UserContext';
 import { useRouteWorkspace } from '../../hooks/useRouteWorkspace';
 import { PATHS } from '../../routes/paths';
 import { formatMonthDayWeekday } from '../../utils/date';
+import SwapConfirmation from './SwapConfirmation';
 
 const FILTERS = [
   { value: 'all', label: '전체 요청' },
@@ -29,25 +30,30 @@ function MockSwapListPage() {
   const [selectedId, setSelectedId] = useState(null);
 
   const { user } = useUser();
-  // TODO: 백엔드 연결 후 이름 대신 사용자 id로 비교
-  const isMine = (r) => r.requesterName === user.name;
+  const isMine = (r) => r.requesterId === user.id;
   const visible = filter === 'mine' ? requests.filter(isMine) : requests;
-  const needed = visible.filter((r) => r.status !== 'approved');
-  const processed = visible.filter((r) => r.status === 'approved');
+  const needed = visible.filter((r) => r.status === 'open');
+  const processed = visible.filter((r) => r.status !== 'open');
 
   // 내가 올린 요청이나 이미 지원한 요청은 고를 수 없어
   const canApply = (r) => r.status === 'open' && !isMine(r);
 
   // 선택 없이 누르면 안내 문구를 보여줘 (피그마에서 버튼이 항상 선명한 모양이라 비활성 대신 안내로 처리)
   const [showHint, setShowHint] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const selected = needed.find(r => r.id === selectedId && canApply(r));
 
   const handleApply = () => {
-    if (!selectedId) {
+    if (!selected) {
       setShowHint(true);
       return;
     }
-    // TODO: 백엔드 대타 지원 API 연결
+    setConfirming(true);
+  };
+
+  const confirmApply = () => {
     applyToRequest(selectedId);
+    setConfirming(false);
     setSelectedId(null);
     setShowHint(false);
   };
@@ -100,13 +106,18 @@ function MockSwapListPage() {
         )}
       </Card>
 
+      {confirming && selected && (
+        <SwapConfirmation applying name={user.name}
+          shift={{ start_date: selected.date, end_date: selected.date, start_time: selected.start, end_time: selected.end }}
+          onDismiss={() => setConfirming(false)} onConfirm={confirmApply} />
+      )}
       {processed.length > 0 && (
         <Card title="처리된 요청">
           {processed.map((r) => (
             <ListRow
               key={r.id}
               title={`${formatMonthDayWeekday(r.date)} · ${STATUS_LABEL[r.status]}`}
-              summary={`${r.requesterName} → ${r.substituteName} · ${r.start}–${r.end}`}
+              summary={`${r.requesterName} → ${r.status === 'applied' ? user.name : r.substituteName} · ${r.start}–${r.end}`}
             />
           ))}
         </Card>

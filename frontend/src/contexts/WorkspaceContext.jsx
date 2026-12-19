@@ -1,6 +1,7 @@
 import { calendarApiEnabled, calendarRequest } from '../api/calendar';
 import { createContext, useContext, useState, useEffect } from 'react';
 import { MOCK_WORKSPACES } from '../mocks/data';
+import { useUser } from './UserContext';
 
 // 워크스페이스 관련 상태를 앱 전체에서 공유해.
 //  - workspaces: 내가 참여 중인 워크스페이스 목록
@@ -21,20 +22,26 @@ function readStored() {
 }
 
 export function WorkspaceProvider({ children }) {
+  const { isLoggedIn } = useUser();
+  const [calendarAccount, setCalendarAccount] = useState(null);
   const [workspaces, setWorkspaces] = useState(calendarApiEnabled ? [] : MOCK_WORKSPACES);
   const [loading, setLoading] = useState(calendarApiEnabled);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   useEffect(() => {
-    if (!calendarApiEnabled) return;
+    if (!calendarApiEnabled || !isLoggedIn) return;
     const controller = new AbortController();
     setLoading(true); setError('');
     calendarRequest('/workspaces', {signal:controller.signal})
-      .then(result => { if (!controller.signal.aborted) setWorkspaces(result.items); })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        setWorkspaces(result.items);
+        setCalendarAccount(result.account);
+      })
       .catch(e => { if (!controller.signal.aborted) setError(e.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [revision]);
+  }, [revision, isLoggedIn]);
   const [currentWorkspaceId, setCurrentWorkspaceId] = useState(readStored);
 
   const selectWorkspace = (id) => {
@@ -76,7 +83,7 @@ export function WorkspaceProvider({ children }) {
 
   return (
     <WorkspaceContext.Provider
-      value={{ loading, error, reload:()=>setRevision(v=>v+1), workspaces, currentWorkspaceId, currentWorkspace, selectWorkspace, addWorkspace, joinWorkspace }}
+      value={{ loading, error, reload:()=>setRevision(v=>v+1), calendarAccount, workspaces, currentWorkspaceId, currentWorkspace, selectWorkspace, addWorkspace, joinWorkspace }}
     >
       {children}
     </WorkspaceContext.Provider>

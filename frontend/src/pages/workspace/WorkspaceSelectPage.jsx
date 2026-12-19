@@ -20,7 +20,7 @@ import { PATHS } from '../../routes/paths';
 export default function WorkspaceSelectPage() {
   const navigate = useNavigate();
   // TODO: 백엔드 API 연결 후 workspaces 는 서버에서 받아오기 (WorkspaceContext 참고)
-  const { workspaces, selectWorkspace, loading, error, reload } = useWorkspace();
+  const { workspaces, calendarAccount, selectWorkspace, loading, error, reload } = useWorkspace();
   const [manageMode, setManageMode] = useState(false);
 
   const handleSelect = (workspace) => {
@@ -37,11 +37,11 @@ export default function WorkspaceSelectPage() {
       <PageHeading
         eyebrow="MY WORKSPACES"
         title="워크스페이스"
-        description="참여 중인 워크스페이스를 선택하세요."
+        description={calendarAccount ? `달력 데모 계정 · ${calendarAccount.name}` : '참여 중인 워크스페이스를 선택하세요.'}
       />
 
-      <ApiState loading={loading} error={error} reload={reload} />
-      <section className="workspace-list" aria-label="내 워크스페이스">
+      <ApiState loading={loading} error={error} reload={reload} label="워크스페이스" />
+      {!loading && !error && <section className="workspace-list" aria-label="내 워크스페이스">
         <h2 className="workspace-list-heading">내 워크스페이스 <span>{workspaces.length}</span></h2>
         {manageMode && <Callout tone="info">관리할 워크스페이스를 선택하세요. 관리자인 곳만 선택할 수 있어요.</Callout>}
         {workspaces.map((ws) => {
@@ -53,15 +53,15 @@ export default function WorkspaceSelectPage() {
           </button>;
         })}
         {!loading && !error && !workspaces.length && <EmptyState title="아직 참여한 공간이 없어요" description="워크스페이스를 만들고 팀의 근무 일정을 관리하세요." icon={WorkspaceIcon} />}
-      </section>
+      </section>}
 
-      <Button variant="primary" onClick={() => navigate(PATHS.workspaceNew)}>
+      <Button variant="primary" disabled={loading || !!error} onClick={() => navigate(PATHS.workspaceNew)}>
         + 워크스페이스 생성
       </Button>
 
-      <Button variant="soft" onClick={() => setManageMode((v) => !v)} aria-pressed={manageMode}>
+      {workspaces.some(canManage) && <Button variant="workspace" onClick={() => setManageMode((v) => !v)} aria-pressed={manageMode}>
         {manageMode ? '관리 취소' : '워크스페이스 관리'}
-      </Button>
+      </Button>}
 
       {!calendarApiEnabled && <InviteJoinCard />}
     </div>

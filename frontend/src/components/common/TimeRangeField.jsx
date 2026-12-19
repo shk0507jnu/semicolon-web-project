@@ -52,7 +52,7 @@ export default function TimeRangeField({ label, value, onChange, labelSize = 'sm
           className={SELECT_CLASS}
         >
           {/* 끝 시간은 시작 시간보다 뒤만 고를 수 있어 */}
-          {options.filter((t) => allowOvernight || t > value.start).map((t) => (
+          {options.filter((t) => t === value.end || allowOvernight || t > value.start).map((t) => (
             <option key={t} value={t}>
               {t}
             </option>

@@ -1,5 +1,4 @@
 // 체크박스 + 라벨 (피그마: Remember option, 15 '중요 공지로 상단에 고정')
-// 피그마에는 체크 안 된 상태만 있어서, 체크된 상태는 진파랑 배경 + 흰 체크로 임시 처리했어. (형한테 확인 필요)
 // compact: 줄 높이를 글자 높이(18px)에 맞춤 (15 공지 작성처럼 카드 안에 작게 들어갈 때)
 export default function Checkbox({ label, checked, onChange, compact = false, ...props }) {
   return (
@@ -9,7 +8,7 @@ export default function Checkbox({ label, checked, onChange, compact = false, ..
           type="checkbox"
           checked={checked}
           onChange={onChange}
-          className="peer size-4 cursor-pointer appearance-none rounded-[4px] border border-muted bg-white checked:border-darkblue checked:bg-darkblue"
+          className="peer size-4 cursor-pointer appearance-none rounded-[4px] border border-muted bg-white checked:border-selection checked:bg-selection"
           {...props}
         />
         <svg

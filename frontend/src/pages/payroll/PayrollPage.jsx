@@ -56,9 +56,9 @@ export default function PayrollPage() {
 
   return <div className="page-content">
     <PageHeading title={month === source.currentMonth ? '이번 달 급여' : `${payrollMonthLabel(month)} 급여`}
-      description={`${workspace?.name || '워크스페이스'} · ${user.name}`} />
+      description={source.available ? `${workspace?.name || '워크스페이스'} · ${user.name}` : undefined} />
     <PayrollTabs workspaceId={workspaceId} active={month === source.currentMonth ? 'current' : 'history'} year={month.slice(0, 4)} />
-    <Card tone="soft" className="payroll-summary">
+    {payroll && <><Card tone="soft" className="payroll-summary">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-darkblue">{payrollMonthLabel(month)}</p>
         <span className="rounded-md bg-white px-2 py-1 text-xs text-darkblue">{paid ? '지급 완료' : '예상 금액'}</span>
@@ -75,7 +75,7 @@ export default function PayrollPage() {
     <Card className="!grid grid-cols-3 !gap-0 !p-3 text-center">
       {[['완료 시간', payroll ? `${payroll.completedHours}시간` : '—'], ['예정 시간', payroll ? `${payroll.plannedHours}시간` : '—'], ['기본 시급', money(payroll?.hourlyWage)]].map(([label, value]) =>
         <div key={label} className="min-w-0"><p className="text-xs text-muted">{label}</p><p className="mt-1 text-sm font-medium text-ink-strong">{value}</p></div>)}
-    </Card>
+    </Card></>}
     {payroll ? <WorkRecords key={`${workspaceId}/${month}`} payroll={payroll} /> : <PayrollEmpty workspaceId={workspaceId} available={source.available} />}
     {payroll && <p className="text-xs leading-[18px] text-muted">{paid
       ? <>상단 금액은 지급 완료된 금액입니다.<br />근무별 금액은 기본 시급 기준이며, 상세 정산은 관리자에게 확인해 주세요.</>

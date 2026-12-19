@@ -1,6 +1,11 @@
 export function actualToday() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+}
+
+export function isCalendarDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso < '2026-01-01' || iso > '2030-12-31') return false;
+  const parsed = new Date(iso + 'T00:00:00Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso;
 }
 
 // API weekdays start on Monday; the existing UI starts on Sunday.
@@ -19,10 +24,31 @@ export function eventRange(event, day) {
 }
 
 export function eventTimeLabel(event) {
-  if (event.all_day) return '종일';
+  if (event.all_day) return event.start_date === event.end_date ? '종일' : `${event.start_date} → ${event.end_date} · 종일`;
   return event.start_date === event.end_date
     ? `${event.start_time}–${event.end_time}`
     : `${event.start_date} ${event.start_time} → ${event.end_date} ${event.end_time}`;
+}
+
+export function scheduleCount(events) {
+  if (!events.length) return '일정 없음';
+  const shiftsOnly = events.every(e => e.category?.name === '근무');
+  return `${shiftsOnly ? '근무' : '일정'} ${events.length}건`;
+}
+
+// Shift dates are local calendar days. UTC here only converts the date part to
+// a day number, independent of the device timezone. End times can be 24:00.
+export function shiftDuration(event) {
+  if (event.all_day || !event.start_time || !event.end_time) return '';
+  const minutes = time => {
+    const [h, m] = time.split(':').map(Number);
+    return h * 60 + m;
+  };
+  const days = (Date.parse(event.end_date) - Date.parse(event.start_date)) / 86400000;
+  const duration = days * 1440 + minutes(event.end_time) - minutes(event.start_time);
+  if (!Number.isFinite(duration) || duration <= 0) return '';
+  return [duration >= 60 && `${Math.floor(duration / 60)}시간`, duration % 60 && `${duration % 60}분`]
+    .filter(Boolean).join(' ');
 }
 
 // Minimum simultaneous headcount, not simply the number of overlapping events.
